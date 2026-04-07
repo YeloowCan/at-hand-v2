@@ -59,12 +59,6 @@
 
 ---
 
-### 待完成任务
-
-#### 1.3 配置 ESLint 和 Prettier ⏳
-
-待开始
-
 #### 1.3 配置 ESLint 和 Prettier ✅
 
 **完成内容：**
@@ -116,3 +110,98 @@
 
 - 使用 tailwindcss@^3（v4 与当前 nativewind 生态兼容）
 - ESLint v9 降级（v10 与 eslint-plugin-react 不兼容）
+
+---
+
+### 阶段二：核心架构搭建
+
+#### 2.1 配置 Expo Router ✅
+
+**完成内容：**
+
+- 创建页面文件：
+  - `src/app/search.tsx` - 搜索页，含搜索历史功能
+  - `src/app/trash.tsx` - 回收站，支持恢复/永久删除
+  - `src/app/settings.tsx` - 设置页，含 PIN 码设置界面
+  - `src/app/new.tsx` - 新建文档页，支持分类/标签/内容
+  - `src/app/document/[id]/index.tsx` - 文档详情页，含复制/分享/删除
+  - `src/app/document/[id]/edit.tsx` - 编辑文档页
+
+**创建的文件：**
+
+- `src/app/search.tsx` - 搜索页
+- `src/app/trash.tsx` - 回收站页
+- `src/app/settings.tsx` - 设置页
+- `src/app/new.tsx` - 新建文档页
+- `src/app/document/[id]/index.tsx` - 文档详情页
+- `src/app/document/[id]/edit.tsx` - 编辑文档页
+
+**技术细节：**
+
+- 使用 `useLocalSearchParams` 获取动态路由参数
+- 动态路由跳转使用 `{ pathname: '/document/[id]', params: { id } }` 格式
+- 使用 `useSafeAreaInsets` 处理刘海屏
+
+**验证状态：**
+
+- ✅ `pnpm tsc --noEmit` 无错误
+- ✅ `pnpm expo start` 可启动
+
+---
+
+#### 2.2 配置 Zustand 状态管理 ✅
+
+**完成内容：**
+
+- 安装 zustand
+- 创建三个 Store：
+  - `src/store/documentStore.ts` - 文档状态管理
+  - `src/store/settingsStore.ts` - 设置状态管理
+  - `src/store/uiStore.ts` - UI 状态管理
+
+**创建的文件：**
+
+- `src/store/documentStore.ts` - 文档状态（CRUD、搜索、最近使用排序、软删除）
+- `src/store/settingsStore.ts` - 设置状态（PIN、生物识别、剪贴板清除）
+- `src/store/uiStore.ts` - UI 状态（搜索历史、分类筛选）
+
+**额外修复：**
+
+- 安装 expo-clipboard（搜索页/文档详情页需要）
+- 修复 CategoryChip 组件 `onPress` 改为可选
+- 修复 expo-router 动态路由类型问题
+
+**验证状态：**
+
+- ✅ `pnpm tsc --noEmit` 无错误
+- ✅ `pnpm eslint src/store src/components src/app` 仅 warnings，无 errors
+
+**关键决策：**
+
+- 当前 Store 为内存存储，重启应用数据会丢失
+- 尚未集成 expo-sqlite 持久化
+- 使用 `create<Interface>` 泛型确保类型安全
+
+---
+
+### 待完成任务
+
+#### 2.3 配置 expo-sqlite 数据库 ⏳
+
+待开始
+
+#### 2.4 配置 expo-secure-store 密钥管理 ⏳
+
+待开始
+
+#### 3.1 定义 Document 数据模型 ⏳
+
+待开始
+
+#### 3.2 实现 AES-256 加密模块 ⏳
+
+待开始
+
+#### 3.3 实现文档 Repository ⏳
+
+待开始
