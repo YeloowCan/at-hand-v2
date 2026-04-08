@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "rz-app",
-    "slug": "rz-app",
+    "name": "at-hand",
+    "slug": "at-hand",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -34,7 +34,8 @@
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

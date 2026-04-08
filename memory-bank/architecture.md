@@ -23,6 +23,11 @@ src/
 │   │   └── EmptyState.tsx   # 空状态
 │   └── document/            # 文档组件
 │       └── DocumentCard.tsx # 文档卡片
+├── db/                     # SQLite 数据库层
+│   ├── index.ts            # 统一导出
+│   ├── schema.ts           # 表结构定义
+│   ├── database.ts         # 数据库初始化和连接管理
+│   └── migrations.ts      # 数据库迁移管理
 ├── features/               # 业务模块
 │   └── document/
 │       └── types.ts        # Document 数据模型
@@ -250,6 +255,67 @@ interface UIState {
 
 ---
 
+## src/db/ 目录（SQLite 数据库层）
+
+### db/schema.ts
+表结构定义和类型声明。
+
+**表结构：**
+
+| 表名 | 说明 |
+|------|------|
+| `documents` | 文档主表（id, title, content, category, tags, attachments, created_at, updated_at, last_used_at, is_deleted） |
+| `attachments` | 附件元数据表（id, document_id, filename, filepath, mime_type, size） |
+| `settings` | 键值对设置存储 |
+| `schema_version` | 记录当前数据库版本 |
+
+**索引：**
+- `idx_documents_category` - 按分类查询优化
+- `idx_documents_is_deleted` - 软删除筛选优化
+- `idx_documents_updated_at` - 更新时间排序优化
+- `idx_documents_last_used_at` - 最近使用排序优化
+- `idx_attachments_document_id` - 附件关联查询优化
+
+### db/database.ts
+数据库初始化和连接管理。
+
+```typescript
+// 获取数据库单例
+getDatabase(): Promise<SQLiteDatabase>
+
+// 初始化数据库（创建表、索引）
+initDatabase(): Promise<void>
+
+// 关闭数据库连接
+closeDatabase(): Promise<void>
+
+// 事务支持
+withTransaction<T>(callback: (db) => Promise<T>): Promise<T>
+```
+
+**使用 expo-sqlite 的 `openDatabaseAsync` API，支持异步操作。**
+
+### db/migrations.ts
+数据库迁移管理，支持版本升级。
+
+```typescript
+// 运行所有待处理迁移
+runMigrations(): Promise<void>
+
+// 重置数据库到版本 0（慎用）
+resetDatabase(): Promise<void>
+
+// 获取待处理迁移数量
+getPendingMigrationCount(currentVersion: number): number
+```
+
+**当前只有 v0 → v1 迁移（初始 schema）。**
+
+### db/index.ts
+统一导出所有 db 模块的公开 API。
+
+---
+
 ## 数据流
 
 ```
@@ -273,7 +339,7 @@ interface UIState {
 
 ## 待实现
 
-- expo-sqlite 数据库持久化
+- expo-sqlite 数据库持久化（**已配置初始化，Store 尚未集成**）
 - AES-256 加密模块
 - expo-secure-store 密钥存储
 - expo-local-authentication 生物识别

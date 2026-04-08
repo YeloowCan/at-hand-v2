@@ -184,24 +184,43 @@
 
 ---
 
-### 待完成任务
+#### 2.3 配置 expo-sqlite 数据库 ✅
 
-#### 2.3 配置 expo-sqlite 数据库 ⏳
+**完成内容：**
 
-待开始
+- 安装 `expo-sqlite` 包
+- 创建数据库 schema 定义（documents, attachments, settings 表）
+- 创建数据库初始化模块（连接管理、事务支持）
+- 创建数据库迁移管理模块
 
-#### 2.4 配置 expo-secure-store 密钥管理 ⏳
+**创建的文件：**
 
-待开始
+- `src/db/schema.ts` - 表结构定义 + 索引
+- `src/db/database.ts` - 数据库初始化、连接管理、事务支持
+- `src/db/migrations.ts` - 数据库迁移管理
+- `src/db/index.ts` - 模块统一导出
 
-#### 3.1 定义 Document 数据模型 ⏳
+**关键函数：**
 
-待开始
+- `initDatabase()` - 初始化数据库，创建表和索引
+- `getDatabase()` - 获取数据库单例
+- `withTransaction()` - 事务支持
+- `runMigrations()` - 运行待处理迁移
 
-#### 3.2 实现 AES-256 加密模块 ⏳
+**验证状态：**
 
-待开始
+- ✅ `pnpm tsc --noEmit` 无错误
+- ✅ `pnpm eslint src/db` 无错误
 
-#### 3.3 实现文档 Repository ⏳
+**技术细节：**
 
-待开始
+- 使用 expo-sqlite 的 `openDatabaseAsync` API
+- documents 表存储加密后的文档数据（字段：id, title, content, category, tags, attachments, created_at, updated_at, last_used_at, is_deleted）
+- attachments 表存储附件元数据（字段：id, document_id, filename, filepath, mime_type, size）
+- settings 表存储键值对配置
+- 自动创建索引优化查询性能
+
+**待集成：**
+
+- 数据库初始化需在 `src/app/_layout.tsx` 中调用
+- Store 层尚未从内存存储切换到 SQLite
