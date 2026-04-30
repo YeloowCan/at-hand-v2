@@ -1,9 +1,8 @@
-import { use, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import {
   View,
   Text,
   TextInput,
-  StyleSheet,
   Pressable,
   ScrollView,
   KeyboardAvoidingView,
@@ -12,19 +11,20 @@ import {
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SymbolView } from 'expo-symbols';
 import { useDocumentStore } from '@/store/documentStore';
 import Button from '@/components/ui/Button';
 import CategoryChip from '@/components/ui/CategoryChip';
 import type { DocumentCategory } from '@/features/document/types';
 
 const CATEGORIES: { value: DocumentCategory; label: string; icon: string }[] = [
-  { value: 'ID_CARD', label: '身份证', icon: '🪪' },
-  { value: 'BANK_CARD', label: '银行卡', icon: '💳' },
-  { value: 'SOCIAL_SECURITY', label: '社保卡', icon: '🏥' },
-  { value: 'DRIVER_LICENSE', label: '驾驶证', icon: '🚗' },
-  { value: 'CONTRACT', label: '合同', icon: '📄' },
-  { value: 'ADDRESS', label: '地址', icon: '🏠' },
-  { value: 'OTHER', label: '其他', icon: '📝' },
+  { value: 'ID_CARD', label: '身份证', icon: 'person.badge.key.fill' },
+  { value: 'BANK_CARD', label: '银行卡', icon: 'creditcard.fill' },
+  { value: 'SOCIAL_SECURITY', label: '社保卡', icon: 'cross.case.fill' },
+  { value: 'DRIVER_LICENSE', label: '驾驶证', icon: 'car.fill' },
+  { value: 'CONTRACT', label: '合同', icon: 'doc.text.fill' },
+  { value: 'ADDRESS', label: '地址', icon: 'house.fill' },
+  { value: 'OTHER', label: '其他', icon: 'key.fill' },
 ];
 
 export default function EditDocumentScreen() {
@@ -107,14 +107,19 @@ export default function EditDocumentScreen() {
 
   if (!document) {
     return (
-      <View style={[styles.container, { paddingTop: insets.top }]}>
-        <View style={styles.header}>
-          <Pressable onPress={handleBack} style={styles.backButton}>
-            <Text style={styles.backText}>←</Text>
+      <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+          <Pressable onPress={handleBack} className="p-2 mr-2">
+            <SymbolView
+              name="chevron.left"
+              type="hierarchical"
+              tintColor="#2b3437"
+              size={22}
+            />
           </Pressable>
         </View>
-        <View style={styles.notFound}>
-          <Text style={styles.notFoundText}>文档不存在或已被删除</Text>
+        <View className="flex-1 justify-center items-center px-8">
+          <Text className="text-base text-on-surface-variant">文档不存在或已被删除</Text>
         </View>
       </View>
     );
@@ -122,14 +127,22 @@ export default function EditDocumentScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      className="flex-1 bg-background"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <Pressable onPress={handleBack} style={styles.backButton}>
-          <Text style={styles.backText}>←</Text>
+      <View
+        className="flex-row items-center px-4 pb-3 bg-surface-container-lowest border-b border-outline-variant/10"
+        style={{ paddingTop: insets.top + 12 }}
+      >
+        <Pressable onPress={handleBack} className="p-2 mr-2">
+          <SymbolView
+            name="chevron.left"
+            type="hierarchical"
+            tintColor="#2b3437"
+            size={22}
+          />
         </Pressable>
-        <Text style={styles.headerTitle}>编辑文档</Text>
+        <Text className="flex-1 text-lg font-semibold text-on-surface">编辑文档</Text>
         <Button
           title="保存"
           onPress={handleSave}
@@ -140,17 +153,28 @@ export default function EditDocumentScreen() {
       </View>
 
       <ScrollView
-        style={styles.content}
-        contentContainerStyle={styles.contentContainer}
+        className="flex-1"
+        contentContainerClassName="p-4"
         keyboardShouldPersistTaps="handled"
       >
+        {/* Security Note */}
+        <View className="bg-primary-container rounded-xl p-3 mb-6 flex-row items-center">
+          <SymbolView
+            name="shield"
+            type="hierarchical"
+            tintColor="#0056d2"
+            size={18}
+          />
+          <Text className="text-sm text-primary ml-2">所有数据将本地加密存储</Text>
+        </View>
+
         {/* Category Selector */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>分类</Text>
+        <View className="mb-6">
+          <Text className="text-sm font-semibold text-on-surface-variant mb-2">分类</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoryList}
+            contentContainerClassName="py-1"
           >
             {CATEGORIES.map((cat) => (
               <CategoryChip
@@ -166,12 +190,12 @@ export default function EditDocumentScreen() {
         </View>
 
         {/* Title Input */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>标题</Text>
+        <View className="mb-6">
+          <Text className="text-sm font-semibold text-on-surface-variant mb-2">标题</Text>
           <TextInput
-            style={styles.titleInput}
+            className="bg-surface-container-high text-on-surface text-base px-4 py-3.5 rounded"
             placeholder="输入文档标题"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#586064"
             value={title}
             onChangeText={setTitle}
             maxLength={100}
@@ -179,12 +203,12 @@ export default function EditDocumentScreen() {
         </View>
 
         {/* Content Input */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>内容</Text>
+        <View className="mb-6">
+          <Text className="text-sm font-semibold text-on-surface-variant mb-2">内容</Text>
           <TextInput
-            style={styles.contentInput}
+            className="bg-surface-container-high text-on-surface text-base px-4 py-3.5 rounded min-h-[150px]"
             placeholder="输入文档内容"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#586064"
             value={content}
             onChangeText={setContent}
             multiline
@@ -193,13 +217,13 @@ export default function EditDocumentScreen() {
         </View>
 
         {/* Tags Input */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>标签</Text>
-          <View style={styles.tagInputRow}>
+        <View className="mb-6">
+          <Text className="text-sm font-semibold text-on-surface-variant mb-2">标签</Text>
+          <View className="flex-row items-center gap-2">
             <TextInput
-              style={styles.tagInput}
+              className="flex-1 bg-surface-container-high text-on-surface text-base px-4 py-3.5 rounded"
               placeholder="输入标签后添加"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#586064"
               value={tagInput}
               onChangeText={setTagInput}
               onSubmitEditing={handleAddTag}
@@ -214,15 +238,23 @@ export default function EditDocumentScreen() {
             />
           </View>
           {tags.length > 0 && (
-            <View style={styles.tagList}>
+            <View className="flex-row flex-wrap mt-3 gap-2">
               {tags.map((tag) => (
-                <View key={tag} style={styles.tag}>
-                  <Text style={styles.tagText}>{tag}</Text>
+                <View
+                  key={tag}
+                  className="flex-row items-center bg-primary-fixed/50 rounded-full px-3 py-1.5 gap-1.5"
+                >
+                  <Text className="text-sm text-primary">{tag}</Text>
                   <Pressable
                     onPress={() => handleRemoveTag(tag)}
                     hitSlop={8}
                   >
-                    <Text style={styles.tagRemove}>✕</Text>
+                    <SymbolView
+                      name="xmark"
+                      type="hierarchical"
+                      tintColor="#0056d2"
+                      size={14}
+                    />
                   </Pressable>
                 </View>
               ))}
@@ -233,120 +265,3 @@ export default function EditDocumentScreen() {
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F9FAFB',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  backButton: {
-    padding: 8,
-    marginRight: 8,
-  },
-  backText: {
-    fontSize: 24,
-    color: '#374151',
-  },
-  headerTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#1F2937',
-  },
-  content: {
-    flex: 1,
-  },
-  contentContainer: {
-    padding: 16,
-  },
-  section: {
-    marginBottom: 24,
-  },
-  sectionLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#6B7280',
-    marginBottom: 8,
-  },
-  categoryList: {
-    paddingVertical: 4,
-  },
-  titleInput: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: '#1F2937',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  contentInput: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: '#1F2937',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    minHeight: 150,
-  },
-  tagInputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  tagInput: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: '#1F2937',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  tagList: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 12,
-    gap: 8,
-  },
-  tag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#EFF6FF',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    gap: 6,
-  },
-  tagText: {
-    fontSize: 14,
-    color: '#3B82F6',
-  },
-  tagRemove: {
-    fontSize: 12,
-    color: '#93C5FD',
-  },
-  notFound: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  notFoundText: {
-    fontSize: 16,
-    color: '#6B7280',
-  },
-});

@@ -23,6 +23,9 @@ src/
 │   │   └── EmptyState.tsx   # 空状态
 │   └── document/            # 文档组件
 │       └── DocumentCard.tsx # 文档卡片
+├── theme/                  # 主题配置
+│   ├── colors.ts           # Material Design 颜色 token 定义
+│   └── index.ts            # 主题模块导出
 ├── db/                     # SQLite 数据库层
 │   ├── index.ts            # 统一导出
 │   ├── schema.ts           # 表结构定义
@@ -66,12 +69,30 @@ Expo 应用元数据配置。
 ### babel.config.js
 Babel 转译配置。
 - `babel-preset-expo` - Expo 项目转译
-- `nativewind/babel` - Tailwind CSS 处理
+- `jsxImportSource: 'nativewind'` - NativeWind JSX 转译
 
 ### tailwind.config.js
-Tailwind CSS 配置。
+Tailwind CSS 配置（Material Design 浅色主题）。
 - `presets: [require('nativewind/preset')]` - NativeWind 预设
 - `content: ["./src/**/*.{js,jsx,ts,tsx}"]` - 扫描路径
+- **颜色系统**：Material Design token（primary: #0056d2, background: #f8f9fa, surface-container 层级等）
+- **注意**：使用 Tailwind v3 硬编码颜色值，而非 CSS 变量
+
+### metro.config.js
+Metro bundler 配置。
+- `withNativeWind` - NativeWind Metro 集成
+- `input: "./global.css"` - 指定 Tailwind 输入文件
+- `wasm` 资源扩展名支持
+
+### global.css
+Tailwind CSS 指令文件（项目根目录）。
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+- `_layout.tsx` 通过相对路径 `../../global.css` 导入
+- NativeWind v4 需配合 metro.config.js 的 `withNativeWind` 使用
 
 ### eslint.config.js
 ESLint v9 flat config。
@@ -88,12 +109,24 @@ Prettier 格式化配置。
 ## src/app/ 目录（页面路由）
 
 ### _layout.tsx
-根布局，导入 index.css。
+根布局，导入 global.css 并配置 StatusBar。
 ```tsx
+import '../../global.css';
+import { View } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
 export default function RootLayout() {
-  return <Stack />;
+  return (
+    <View className="flex-1 bg-background">
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#f8f9fa' } }} />
+    </View>
+  );
 }
 ```
+- **StatusBar**：浅色主题使用 `style="dark"`（深色图标）
+- **背景色**：通过 `bg-background` 类应用 #f8f9fa
 
 ### index.tsx
 首页（默认占位内容，待实现）。
@@ -145,13 +178,15 @@ export default function RootLayout() {
 ## src/components/ 目录
 
 ### ui/Button.tsx
-按钮组件。
+按钮组件（Material Design 样式）。
 ```tsx
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';
 ```
+- **primary**：蓝色渐变背景（#0056d2 → #004bb9）
+- **secondary**：浅灰背景（surface-container-high）
 - 支持 `disabled` 和 `loading` 状态
-- loading 状态显示 ActivityIndicator
+- loading 状态显示 ActivityIndicator（白色/深色）
 
 ### ui/Input.tsx
 输入框组件。
@@ -172,11 +207,46 @@ type ButtonSize = 'sm' | 'md' | 'lg';
 - 可选操作按钮
 
 ### document/DocumentCard.tsx
-文档卡片组件。
+文档卡片组件（Material Design 浅色样式）。
+- **图标系统**：使用 `expo-symbols` SF Symbols（点号分隔命名，如 `creditcard.fill`）
+- **动态图标**：分类图标名称使用 `as any` 类型断言避免 TypeScript 检查错误
 - 显示分类图标/名称、标题、内容预览（2行）
 - 显示标签（前3个）
 - 显示相对时间（今天/昨天/几天前/日期）
 - 支持 `onPress` 和 `onLongPress`
+
+---
+
+## src/theme/ 目录（主题配置）
+
+### theme/colors.ts
+Material Design 颜色 token 定义。
+```typescript
+export const colors = {
+  primary: '#0056d2',
+  primaryContainer: '#dae2ff',
+  background: '#f8f9fa',
+  surface: '#f8f9fa',
+  onSurface: '#2b3437',
+  onSurfaceVariant: '#586064',
+  surfaceContainerLowest: '#ffffff',
+  surfaceContainerLow: '#f1f4f6',
+  surfaceContainer: '#ebeeef',
+  surfaceContainerHigh: '#e3e9ec',
+  outline: '#74777a',
+  outlineVariant: '#c4c7ca',
+  error: '#ba1a1a',
+  // ...
+};
+```
+- **颜色模式**：LIGHT（浅色主题），基于 Stitch 设计系统还原
+- **用途**：作为 Tailwind 颜色配置的参考源，同时支持 JS 直接引用
+
+### theme/index.ts
+主题模块统一导出。
+```typescript
+export * from './colors';
+```
 
 ---
 
@@ -472,3 +542,40 @@ initDatabase() → runMigrations() → initDocumentRepository() → 应用就绪
 - [ ] expo-local-authentication 生物识别
 - [ ] expo-clipboard 剪贴板自动清除
 - [ ] expo-image-picker 附件功能
+
+---
+
+## UI 设计还原（2026/04/30）
+
+### Stitch MCP 设计系统
+
+项目使用 Stitch MCP 从 "AtHand: Secure Info Manager" 设计项目还原 UI。
+
+**关键设计参数：**
+- **颜色模式**：LIGHT（浅色主题），而非 Stitch metadata 显示的 DARK
+- **主色**：#0056d2（蓝色）
+- **背景色**：#f8f9fa（浅灰）
+- **字体**：Inter
+
+**注意事项：**
+- Stitch metadata 的 `colorMode` 可能与实际渲染不一致，需通过 HTML 代码分析确认实际颜色值
+- NativeWind v4 使用 `@theme` 指令定义 CSS 变量，但本项目使用 Tailwind v3，需直接在 `tailwind.config.js` 硬编码颜色
+
+### SF Symbols 图标系统
+
+使用 `expo-symbols` 提供 SF Symbols 图标支持。
+
+**图标命名规则：**
+- 使用点号分隔格式：`person.badge.key.fill`、`creditcard.fill`、`lock.fill`
+- 动态图标名称需类型断言：`name={iconName as any}`
+
+**分类图标映射：**
+| 分类 | SF Symbol |
+|------|-----------|
+| ID_CARD | `person.badge.key.fill` |
+| BANK_CARD | `creditcard.fill` |
+| SOCIAL_SECURITY | `number.fill` |
+| DRIVER_LICENSE | `car.fill` |
+| CONTRACT | `doc.text.fill` |
+| ADDRESS | `mappin.and.ellipse` |
+| OTHER | `folder.fill` |

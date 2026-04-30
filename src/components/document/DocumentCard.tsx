@@ -1,14 +1,15 @@
-import { Pressable, Text, View, StyleSheet } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 import type { Document, DocumentCategory } from '@/features/document/types';
 
 const CATEGORY_MAP: Record<DocumentCategory, { label: string; icon: string }> = {
-  ID_CARD: { label: '身份证', icon: '🪪' },
-  BANK_CARD: { label: '银行卡', icon: '💳' },
-  SOCIAL_SECURITY: { label: '社保卡', icon: '🏥' },
-  DRIVER_LICENSE: { label: '驾驶证', icon: '🚗' },
-  CONTRACT: { label: '合同', icon: '📄' },
-  ADDRESS: { label: '地址', icon: '🏠' },
-  OTHER: { label: '其他', icon: '📝' },
+  ID_CARD: { label: '身份证', icon: 'person.badge.key.fill' },
+  BANK_CARD: { label: '银行卡', icon: 'creditcard.fill' },
+  SOCIAL_SECURITY: { label: '社保卡', icon: 'cross.case.fill' },
+  DRIVER_LICENSE: { label: '驾驶证', icon: 'car.fill' },
+  CONTRACT: { label: '合同', icon: 'doc.text.fill' },
+  ADDRESS: { label: '地址', icon: 'house.fill' },
+  OTHER: { label: '其他', icon: 'key.fill' },
 };
 
 interface DocumentCardProps {
@@ -40,112 +41,63 @@ export default function DocumentCard({
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [
-        styles.card,
-        pressed && styles.pressed,
-      ]}
+      className="bg-surface-container-lowest rounded-xl p-4"
+      style={{
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.05,
+        shadowRadius: 2,
+        elevation: 1,
+      }}
     >
-      <View style={styles.header}>
-        <View style={styles.category}>
-          <Text style={styles.categoryIcon}>{categoryInfo.icon}</Text>
-          <Text style={styles.categoryLabel}>{categoryInfo.label}</Text>
-        </View>
-        <Text style={styles.date}>{formatDate(document.lastUsedAt || document.updatedAt)}</Text>
-      </View>
-
-      <Text style={styles.title} numberOfLines={1}>
-        {document.title}
-      </Text>
-
-      <Text style={styles.content} numberOfLines={2}>
-        {document.content}
-      </Text>
-
-      {document.tags.length > 0 && (
-        <View style={styles.tags}>
-          {document.tags.slice(0, 3).map((tag) => (
-            <View key={tag} style={styles.tag}>
-              <Text style={styles.tagText}>{tag}</Text>
+      {({ pressed }) => (
+        <View className={`${pressed ? 'opacity-90' : ''}`}>
+          <View className="flex-row justify-between items-center mb-2">
+            <View className="flex-row items-center gap-1.5">
+              <View className="w-6 h-6 bg-surface-container-high rounded items-center justify-center">
+                <SymbolView
+                  name={categoryInfo.icon as any}
+                  type="hierarchical"
+                  tintColor="#0056d2"
+                  size={14}
+                />
+              </View>
+              <Text className="text-xs text-on-surface-variant">
+                {categoryInfo.label}
+              </Text>
             </View>
-          ))}
-          {document.tags.length > 3 && (
-            <Text style={styles.moreTags}>+{document.tags.length - 3}</Text>
+            <Text className="text-xs text-on-surface-variant/60">
+              {formatDate(document.lastUsedAt || document.updatedAt)}
+            </Text>
+          </View>
+
+          <Text className="text-base font-semibold text-on-surface mb-1.5" numberOfLines={1}>
+            {document.title}
+          </Text>
+
+          <Text className="text-sm text-on-surface-variant leading-5" numberOfLines={2}>
+            {document.content}
+          </Text>
+
+          {document.tags.length > 0 && (
+            <View className="flex-row flex-wrap mt-2.5 gap-1.5 items-center">
+              {document.tags.slice(0, 3).map((tag) => (
+                <View
+                  key={tag}
+                  className="bg-primary-fixed/50 rounded-full px-2 py-0.5"
+                >
+                  <Text className="text-xs text-primary">{tag}</Text>
+                </View>
+              ))}
+              {document.tags.length > 3 && (
+                <Text className="text-xs text-on-surface-variant/60 ml-1">
+                  +{document.tags.length - 3}
+                </Text>
+              )}
+            </View>
           )}
         </View>
       )}
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  pressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.98 }],
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  category: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  categoryIcon: {
-    fontSize: 14,
-    marginRight: 4,
-  },
-  categoryLabel: {
-    fontSize: 12,
-    color: '#6B7280',
-  },
-  date: {
-    fontSize: 12,
-    color: '#9CA3AF',
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#1F2937',
-    marginBottom: 6,
-  },
-  content: {
-    fontSize: 14,
-    color: '#6B7280',
-    lineHeight: 20,
-  },
-  tags: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 10,
-    gap: 6,
-    alignItems: 'center',
-  },
-  tag: {
-    backgroundColor: '#EFF6FF',
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  tagText: {
-    fontSize: 11,
-    color: '#3B82F6',
-  },
-  moreTags: {
-    fontSize: 11,
-    color: '#9CA3AF',
-    marginLeft: 4,
-  },
-});

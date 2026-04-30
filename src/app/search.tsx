@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react';
-import { View, Text, TextInput, StyleSheet, Pressable, FlatList } from 'react-native';
+import { View, Text, TextInput, Pressable, FlatList } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SymbolView } from 'expo-symbols';
 import { useUIStore } from '@/store/uiStore';
 import { useDocumentStore } from '@/store/documentStore';
 import EmptyState from '@/components/ui/EmptyState';
@@ -18,7 +19,6 @@ export default function SearchScreen() {
   const removeRecentSearch = useUIStore((state) => state.removeRecentSearch);
   const clearRecentSearches = useUIStore((state) => state.clearRecentSearches);
 
-  const documents = useDocumentStore((state) => state.documents);
   const searchDocuments = useDocumentStore((state) => state.searchDocuments);
 
   const filteredDocuments = query.trim()
@@ -52,7 +52,7 @@ export default function SearchScreen() {
     if (query.trim()) {
       return (
         <EmptyState
-          icon="🔍"
+          icon="magnifyingglass"
           title="未找到结果"
           description={`没有找到包含"${query}"的文档`}
         />
@@ -60,7 +60,7 @@ export default function SearchScreen() {
     }
     return (
       <EmptyState
-        icon="🔍"
+        icon="magnifyingglass"
         title="搜索文档"
         description="输入关键词搜索标题或内容"
       />
@@ -68,55 +68,78 @@ export default function SearchScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={handleBack} style={styles.backButton}>
-          <Text style={styles.backText}>←</Text>
+      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+        <Pressable onPress={handleBack} className="p-2 mr-2">
+          <SymbolView
+            name="chevron.left"
+            type="hierarchical"
+            tintColor="#2b3437"
+            size={22}
+          />
         </Pressable>
-        <View style={styles.searchContainer}>
+        <View className="flex-1 flex-row items-center bg-surface-container-low rounded px-3">
+          <SymbolView
+            name="magnifyingglass"
+            type="hierarchical"
+            tintColor="#586064"
+            size={18}
+          />
           <TextInput
-            style={styles.searchInput}
+            className="flex-1 h-10 text-base text-on-surface ml-2"
             placeholder="搜索文档..."
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#586064"
             value={query}
             onChangeText={handleSearch}
             autoFocus
             returnKeyType="search"
           />
           {query.length > 0 && (
-            <Pressable onPress={handleClearQuery} style={styles.clearButton}>
-              <Text style={styles.clearText}>✕</Text>
+            <Pressable onPress={handleClearQuery} className="p-1">
+              <SymbolView
+                name="xmark.circle.fill"
+                type="hierarchical"
+                tintColor="#abb3b7"
+                size={18}
+              />
             </Pressable>
           )}
         </View>
-        <Pressable onPress={handleBack} style={styles.cancelButton}>
-          <Text style={styles.cancelText}>取消</Text>
+        <Pressable onPress={handleBack} className="p-2 ml-2">
+          <Text className="text-base text-primary font-medium">取消</Text>
         </Pressable>
       </View>
 
       {/* Recent Searches */}
       {!query.trim() && recentSearches.length > 0 && (
-        <View style={styles.recentSection}>
-          <View style={styles.recentHeader}>
-            <Text style={styles.recentTitle}>最近搜索</Text>
+        <View className="bg-surface-container-lowest py-3">
+          <View className="flex-row justify-between items-center px-4 mb-2">
+            <Text className="text-sm font-semibold text-on-surface-variant">
+              最近搜索
+            </Text>
             <Pressable onPress={clearRecentSearches}>
-              <Text style={styles.clearAllText}>清除</Text>
+              <Text className="text-sm text-primary">清除</Text>
             </Pressable>
           </View>
-          <View style={styles.recentList}>
+          <View className="px-4">
             {recentSearches.map((item, index) => (
               <Pressable
                 key={`${item}-${index}`}
-                style={styles.recentItem}
+                className="flex-row justify-between items-center py-2.5 border-b border-outline-variant/10"
                 onPress={() => setQuery(item)}
               >
-                <Text style={styles.recentItemText}>{item}</Text>
+                <Text className="text-base text-on-surface">{item}</Text>
                 <Pressable
                   onPress={() => removeRecentSearch(item)}
                   hitSlop={8}
                 >
-                  <Text style={styles.removeText}>✕</Text>
+                  <SymbolView
+                    name="xmark"
+                    type="hierarchical"
+                    tintColor="#abb3b7"
+                    size={16}
+                  />
                 </Pressable>
               </Pressable>
             ))}
@@ -130,13 +153,13 @@ export default function SearchScreen() {
           data={filteredDocuments}
           renderItem={renderDocument}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContent}
+          contentContainerClassName="p-4 flex-grow"
           ListEmptyComponent={renderEmpty}
         />
       ) : (
-        <View style={styles.hintContainer}>
+        <View className="flex-1 justify-center items-center p-8">
           <EmptyState
-            icon="📝"
+            icon="doc.text"
             title="开始搜索"
             description="输入文档标题或内容中的关键词"
           />
@@ -145,105 +168,3 @@ export default function SearchScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F9FAFB',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  backButton: {
-    padding: 8,
-    marginRight: 8,
-  },
-  backText: {
-    fontSize: 24,
-    color: '#374151',
-  },
-  searchContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F3F4F6',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-  },
-  searchInput: {
-    flex: 1,
-    height: 40,
-    fontSize: 16,
-    color: '#1F2937',
-  },
-  clearButton: {
-    padding: 4,
-  },
-  clearText: {
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-  cancelButton: {
-    padding: 8,
-    marginLeft: 8,
-  },
-  cancelText: {
-    fontSize: 16,
-    color: '#3B82F6',
-  },
-  recentSection: {
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 12,
-  },
-  recentHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    marginBottom: 8,
-  },
-  recentTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#6B7280',
-  },
-  clearAllText: {
-    fontSize: 14,
-    color: '#3B82F6',
-  },
-  recentList: {
-    paddingHorizontal: 16,
-  },
-  recentItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-  },
-  recentItemText: {
-    fontSize: 15,
-    color: '#374151',
-  },
-  removeText: {
-    fontSize: 14,
-    color: '#9CA3AF',
-  },
-  listContent: {
-    padding: 16,
-    flexGrow: 1,
-  },
-  hintContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 32,
-  },
-});

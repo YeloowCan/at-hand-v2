@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 
 interface EmptyStateProps {
   icon?: string;
@@ -7,46 +8,33 @@ interface EmptyStateProps {
   action?: React.ReactNode;
 }
 
+const DEFAULT_ICON = 'folder';
+
 export default function EmptyState({
-  icon = '📭',
+  icon = DEFAULT_ICON,
   title,
   description,
   action,
 }: EmptyStateProps) {
   return (
-    <View style={styles.container}>
-      <Text style={styles.icon}>{icon}</Text>
-      <Text style={styles.title}>{title}</Text>
-      {description && <Text style={styles.description}>{description}</Text>}
-      {action && <View style={styles.action}>{action}</View>}
+    <View className="items-center justify-center py-12 px-8 bg-surface-container-low rounded-xl">
+      <View className="w-16 h-16 bg-surface-container-high rounded-full items-center justify-center mb-4">
+        <SymbolView
+          name={icon as any}
+          type="hierarchical"
+          tintColor="#586064"
+          size={32}
+        />
+      </View>
+      <Text className="text-lg font-semibold text-on-surface mb-2 text-center">
+        {title}
+      </Text>
+      {description && (
+        <Text className="text-sm text-on-surface-variant text-center leading-5">
+          {description}
+        </Text>
+      )}
+      {action && <View className="mt-5">{action}</View>}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 32,
-  },
-  icon: {
-    fontSize: 48,
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#374151',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  description: {
-    fontSize: 14,
-    color: '#6B7280',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  action: {
-    marginTop: 20,
-  },
-});

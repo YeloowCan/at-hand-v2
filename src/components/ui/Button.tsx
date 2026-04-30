@@ -1,4 +1,5 @@
-import { Pressable, Text, StyleSheet, ActivityIndicator, type ViewStyle } from 'react-native';
+import { Pressable, Text, ActivityIndicator, View, type ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';
@@ -24,114 +25,82 @@ export default function Button({
 }: ButtonProps) {
   const isDisabled = disabled || loading;
 
+  const sizeClasses = {
+    sm: 'px-4 py-2',
+    md: 'px-5 py-3',
+    lg: 'px-6 py-4',
+  };
+
+  const textSizeClasses = {
+    sm: 'text-sm',
+    md: 'text-base',
+    lg: 'text-lg',
+  };
+
+  const isPrimary = variant === 'primary';
+
+  const textContent = (
+    <Text
+      className={`font-semibold ${textSizeClasses[size]} ${
+        isPrimary
+          ? 'text-on-primary'
+          : variant === 'secondary'
+            ? 'text-on-surface'
+            : variant === 'danger'
+              ? 'text-on-error'
+              : 'text-primary'
+      } ${isDisabled ? 'opacity-50' : ''}`}
+    >
+      {title}
+    </Text>
+  );
+
+  const content = loading ? (
+    <ActivityIndicator size="small" color={isPrimary ? '#f8f7ff' : '#0056d2'} />
+  ) : (
+    textContent
+  );
+
+  // Primary button uses gradient
+  if (isPrimary) {
+    return (
+      <Pressable onPress={onPress} disabled={isDisabled} style={style}>
+        {({ pressed }) => (
+          <LinearGradient
+            colors={['#0056d2', '#004bb9']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            className={`${sizeClasses[size]} rounded-lg items-center justify-center ${
+              pressed && !isDisabled ? 'opacity-90' : ''
+            } ${isDisabled ? 'opacity-50' : ''}`}
+          >
+            {content}
+          </LinearGradient>
+        )}
+      </Pressable>
+    );
+  }
+
+  const bgClasses = {
+    secondary: 'bg-surface-container-highest',
+    danger: 'bg-error',
+    ghost: 'bg-transparent',
+  };
+
   return (
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
-      style={({ pressed }) => [
-        styles.base,
-        styles[variant],
-        styles[size],
-        pressed && !isDisabled && styles.pressed,
-        isDisabled && styles.disabled,
-        style,
-      ]}
+      style={style}
+      className={`${sizeClasses[size]} ${bgClasses[variant]} rounded-lg items-center justify-center ${
+        variant === 'secondary' ? 'border border-outline-variant/10' : ''
+      } ${isDisabled ? 'opacity-50' : ''}`}
     >
-      {loading ? (
-        <ActivityIndicator
-          size="small"
-          color={variant === 'primary' ? '#FFFFFF' : '#3B82F6'}
-        />
-      ) : (
-        <Text
-          style={[
-            styles.text,
-            styles[`${variant}Text`],
-            styles[`${size}Text`],
-            isDisabled && styles.disabledText,
-          ]}
-        >
-          {title}
-        </Text>
+      {({ pressed }) => (
+        <View className={`${pressed && !isDisabled ? 'opacity-80' : ''}`}>
+          {content}
+        </View>
       )}
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.8,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-
-  // Variants
-  primary: {
-    backgroundColor: '#3B82F6',
-  },
-  secondary: {
-    backgroundColor: '#F3F4F6',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  danger: {
-    backgroundColor: '#EF4444',
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-  },
-
-  // Sizes
-  sm: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-  },
-  md: {
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-  },
-  lg: {
-    paddingVertical: 16,
-    paddingHorizontal: 24,
-  },
-
-  // Text base
-  text: {
-    fontWeight: '600',
-  },
-
-  // Text variants
-  primaryText: {
-    color: '#FFFFFF',
-  },
-  secondaryText: {
-    color: '#374151',
-  },
-  dangerText: {
-    color: '#FFFFFF',
-  },
-  ghostText: {
-    color: '#3B82F6',
-  },
-
-  // Text sizes
-  smText: {
-    fontSize: 14,
-  },
-  mdText: {
-    fontSize: 16,
-  },
-  lgText: {
-    fontSize: 18,
-  },
-
-  disabledText: {
-    color: '#9CA3AF',
-  },
-});

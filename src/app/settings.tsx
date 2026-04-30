@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react';
-import { View, Text, ScrollView, StyleSheet, Pressable, Switch, Alert } from 'react-native';
+import { View, Text, ScrollView, Pressable, Switch, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SymbolView } from 'expo-symbols';
 import { useSettingsStore } from '@/store/settingsStore';
 import Button from '@/components/ui/Button';
 
@@ -78,54 +79,74 @@ export default function SettingsScreen() {
   }, []);
 
   const renderPinSetup = () => (
-    <View style={styles.pinOverlay}>
-      <View style={styles.pinModal}>
-        <Text style={styles.pinTitle}>
+    <View className="absolute inset-0 bg-background/80 justify-center items-center"
+      style={{ top: insets.top }}
+    >
+      <View className="bg-surface-container-lowest rounded-2xl p-6 w-[85%] max-w-[340px]"
+        style={{
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.15,
+          shadowRadius: 24,
+          elevation: 8,
+        }}
+      >
+        <Text className="text-xl font-semibold text-on-surface text-center mb-2">
           {pinStep === 'input' ? '设置PIN码' : '确认PIN码'}
         </Text>
-        <Text style={styles.pinSubtitle}>
+        <Text className="text-sm text-on-surface-variant text-center mb-6">
           {pinStep === 'input' ? '输入4-6位数字' : '再次输入PIN码'}
         </Text>
 
         {/* PIN Display */}
-        <View style={styles.pinDisplay}>
+        <View className="flex-row justify-center mb-8">
           {[...Array(6)].map((_, i) => {
             const currentPin = pinStep === 'input' ? pinInput : pinConfirm;
             const showDot = i < currentPin.length;
             return (
               <View
                 key={i}
-                style={[
-                  styles.pinDot,
-                  showPinDots && styles.pinDotFilled,
-                ]}
+                className={`w-3.5 h-3.5 rounded-full mx-2 border-2 ${
+                  showDot ? 'bg-primary border-primary' : 'border-outline-variant'
+                }`}
               />
             );
           })}
         </View>
 
         {/* Number Pad */}
-        <View style={styles.numberPad}>
+        <View className="flex-row flex-wrap justify-center mb-6">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
             <Pressable
               key={num}
-              style={styles.numberKey}
+              className="w-[30%] aspect-[1.5] justify-center items-center"
               onPress={() => handlePinDigit(String(num))}
             >
-              <Text style={styles.numberKeyText}>{num}</Text>
+              <Text className="text-2xl text-on-surface font-medium">{num}</Text>
             </Pressable>
           ))}
-          <Pressable style={styles.numberKey} onPress={handlePinCancel}>
-            <Text style={styles.numberKeyText}>取消</Text>
+          <Pressable
+            className="w-[30%] aspect-[1.5] justify-center items-center"
+            onPress={handlePinCancel}
+          >
+            <Text className="text-base text-on-surface-variant">取消</Text>
           </Pressable>
           <Pressable
-            style={styles.numberKey}
+            className="w-[30%] aspect-[1.5] justify-center items-center"
             onPress={() => handlePinDigit('0')}
           >
-            <Text style={styles.numberKeyText}>0</Text>
+            <Text className="text-2xl text-on-surface font-medium">0</Text>
           </Pressable>
-          <Pressable style={styles.numberKey} onPress={handlePinDelete}>
-            <Text style={styles.numberKeyText}>⌫</Text>
+          <Pressable
+            className="w-[30%] aspect-[1.5] justify-center items-center"
+            onPress={handlePinDelete}
+          >
+            <SymbolView
+              name="delete.left"
+              type="hierarchical"
+              tintColor="#2b3437"
+              size={24}
+            />
           </Pressable>
         </View>
 
@@ -139,96 +160,169 @@ export default function SettingsScreen() {
   );
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View className="flex-1 bg-background"
+      style={{ paddingTop: insets.top }}
+    >
       {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={handleBack} style={styles.backButton}>
-          <Text style={styles.backText}>←</Text>
+      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+        <Pressable onPress={handleBack} className="p-2 mr-2">
+          <SymbolView
+            name="chevron.left"
+            type="hierarchical"
+            tintColor="#2b3437"
+            size={22}
+          />
         </Pressable>
-        <Text style={styles.title}>设置</Text>
+        <Text className="text-lg font-semibold text-on-surface">设置</Text>
       </View>
 
-      <ScrollView style={styles.content}>
+      <ScrollView className="flex-1">
         {/* Security Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>安全</Text>
+        <View className="mt-6">
+          <Text className="text-sm font-semibold text-primary px-4 mb-2">安全</Text>
 
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>PIN码</Text>
-              <Text style={styles.settingDesc}>启动时需要输入PIN码</Text>
+          <View className="bg-surface-container-lowest">
+            <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
+              <View className="flex-row items-center">
+                <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
+                  <SymbolView name="lock" type="hierarchical" tintColor="#0056d2" size={18} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base text-on-surface">PIN码</Text>
+                  <Text className="text-xs text-on-surface-variant mt-0.5">启动时需要输入PIN码</Text>
+                </View>
+              </View>
+              <Switch
+                value={settings.pinEnabled}
+                onValueChange={handlePinToggle}
+                trackColor={{ false: '#e3e9ec', true: '#0056d2' }}
+              />
             </View>
-            <Switch
-              value={settings.pinEnabled}
-              onValueChange={handlePinToggle}
-              trackColor={{ false: '#E5E7EB', true: '#3B82F6' }}
-            />
-          </View>
 
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>生物识别</Text>
-              <Text style={styles.settingDesc}>使用Face ID或指纹解锁</Text>
+            <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
+              <View className="flex-row items-center">
+                <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
+                  <SymbolView name="face.smiling" type="hierarchical" tintColor="#0056d2" size={18} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base text-on-surface">生物识别</Text>
+                  <Text className="text-xs text-on-surface-variant mt-0.5">使用Face ID或指纹解锁</Text>
+                </View>
+              </View>
+              <Switch
+                value={settings.biometricEnabled}
+                onValueChange={(value) => updateSettings({ biometricEnabled: value })}
+                trackColor={{ false: '#e3e9ec', true: '#0056d2' }}
+              />
             </View>
-            <Switch
-              value={settings.biometricEnabled}
-              onValueChange={(value) => updateSettings({ biometricEnabled: value })}
-              trackColor={{ false: '#E5E7EB', true: '#3B82F6' }}
-            />
-          </View>
 
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>剪贴板自动清除</Text>
-              <Text style={styles.settingDesc}>复制后30秒自动清除</Text>
+            <View className="flex-row items-center justify-between px-4 py-3.5">
+              <View className="flex-row items-center">
+                <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
+                  <SymbolView name="clipboard" type="hierarchical" tintColor="#0056d2" size={18} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base text-on-surface">剪贴板自动清除</Text>
+                  <Text className="text-xs text-on-surface-variant mt-0.5">复制后30秒自动清除</Text>
+                </View>
+              </View>
+              <Switch
+                value={settings.clipboardAutoClear}
+                onValueChange={(value) => updateSettings({ clipboardAutoClear: value })}
+                trackColor={{ false: '#e3e9ec', true: '#0056d2' }}
+              />
             </View>
-            <Switch
-              value={settings.clipboardAutoClear}
-              onValueChange={(value) => updateSettings({ clipboardAutoClear: value })}
-              trackColor={{ false: '#E5E7EB', true: '#3B82F6' }}
-            />
           </View>
         </View>
 
         {/* Data Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>数据</Text>
+        <View className="mt-6">
+          <Text className="text-sm font-semibold text-primary px-4 mb-2">数据</Text>
 
-          <Pressable style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>导出数据</Text>
-              <Text style={styles.settingDesc}>将所有文档导出为加密文件</Text>
-            </View>
-            <Text style={styles.chevron}>›</Text>
-          </Pressable>
+          <View className="bg-surface-container-lowest">
+            <Pressable className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
+              <View className="flex-row items-center">
+                <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
+                  <SymbolView name="square.and.arrow.up" type="hierarchical" tintColor="#0056d2" size={18} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base text-on-surface">导出数据</Text>
+                  <Text className="text-xs text-on-surface-variant mt-0.5">将所有文档导出为加密文件</Text>
+                </View>
+              </View>
+              <SymbolView
+                name="chevron.right"
+                type="hierarchical"
+                tintColor="#abb3b7"
+                size={18}
+              />
+            </Pressable>
 
-          <Pressable style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingLabel}>清空所有数据</Text>
-              <Text style={styles.settingDesc}>删除所有文档，此操作不可撤销</Text>
-            </View>
-            <Text style={styles.chevron}>›</Text>
-          </Pressable>
+            <Pressable className="flex-row items-center justify-between px-4 py-3.5">
+              <View className="flex-row items-center">
+                <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
+                  <SymbolView name="trash" type="hierarchical" tintColor="#9f403d" size={18} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-base text-on-surface">清空所有数据</Text>
+                  <Text className="text-xs text-on-surface-variant mt-0.5">删除所有文档，此操作不可撤销</Text>
+                </View>
+              </View>
+              <SymbolView
+                name="chevron.right"
+                type="hierarchical"
+                tintColor="#abb3b7"
+                size={18}
+              />
+            </Pressable>
+          </View>
         </View>
 
         {/* About Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>关于</Text>
+        <View className="mt-6 mb-8">
+          <Text className="text-sm font-semibold text-primary px-4 mb-2">关于</Text>
 
-          <View style={styles.settingRow}>
-            <Text style={styles.settingLabel}>版本</Text>
-            <Text style={styles.settingValue}>1.0.0</Text>
+          <View className="bg-surface-container-lowest">
+            <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
+              <View className="flex-row items-center">
+                <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
+                  <SymbolView name="info" type="hierarchical" tintColor="#0056d2" size={18} />
+                </View>
+                <Text className="text-base text-on-surface">版本</Text>
+              </View>
+              <Text className="text-base text-on-surface-variant">1.0.0</Text>
+            </View>
+
+            <Pressable className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
+              <View className="flex-row items-center">
+                <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
+                  <SymbolView name="hand.raised" type="hierarchical" tintColor="#0056d2" size={18} />
+                </View>
+                <Text className="text-base text-on-surface">隐私政策</Text>
+              </View>
+              <SymbolView
+                name="chevron.right"
+                type="hierarchical"
+                tintColor="#abb3b7"
+                size={18}
+              />
+            </Pressable>
+
+            <Pressable className="flex-row items-center justify-between px-4 py-3.5">
+              <View className="flex-row items-center">
+                <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
+                  <SymbolView name="doc.text" type="hierarchical" tintColor="#0056d2" size={18} />
+                </View>
+                <Text className="text-base text-on-surface">使用条款</Text>
+              </View>
+              <SymbolView
+                name="chevron.right"
+                type="hierarchical"
+                tintColor="#abb3b7"
+                size={18}
+              />
+            </Pressable>
           </View>
-
-          <Pressable style={styles.settingRow}>
-            <Text style={styles.settingLabel}>隐私政策</Text>
-            <Text style={styles.chevron}>›</Text>
-          </Pressable>
-
-          <Pressable style={styles.settingRow}>
-            <Text style={styles.settingLabel}>使用条款</Text>
-            <Text style={styles.chevron}>›</Text>
-          </Pressable>
         </View>
       </ScrollView>
 
@@ -236,137 +330,3 @@ export default function SettingsScreen() {
     </View>
   );
 }
-
-// Helper variable for PIN dot styling
-const showPinDots = true;
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F9FAFB',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  backButton: {
-    padding: 8,
-    marginRight: 8,
-  },
-  backText: {
-    fontSize: 24,
-    color: '#374151',
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#1F2937',
-  },
-  content: {
-    flex: 1,
-  },
-  section: {
-    marginTop: 24,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#6B7280',
-    paddingHorizontal: 16,
-    marginBottom: 8,
-  },
-  settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-  },
-  settingInfo: {
-    flex: 1,
-  },
-  settingLabel: {
-    fontSize: 16,
-    color: '#1F2937',
-  },
-  settingDesc: {
-    fontSize: 13,
-    color: '#9CA3AF',
-    marginTop: 2,
-  },
-  settingValue: {
-    fontSize: 16,
-    color: '#6B7280',
-  },
-  chevron: {
-    fontSize: 20,
-    color: '#9CA3AF',
-  },
-  pinOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  pinModal: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 24,
-    width: '85%',
-    maxWidth: 340,
-  },
-  pinTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#1F2937',
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  pinSubtitle: {
-    fontSize: 14,
-    color: '#6B7280',
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  pinDisplay: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginBottom: 32,
-  },
-  pinDot: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 2,
-    borderColor: '#D1D5DB',
-    marginHorizontal: 8,
-  },
-  pinDotFilled: {
-    backgroundColor: '#3B82F6',
-    borderColor: '#3B82F6',
-  },
-  numberPad: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    marginBottom: 24,
-  },
-  numberKey: {
-    width: '30%',
-    aspectRatio: 1.5,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  numberKeyText: {
-    fontSize: 24,
-    color: '#374151',
-  },
-});

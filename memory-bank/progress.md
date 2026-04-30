@@ -399,3 +399,75 @@
 ### 阶段六~十：搜索、文档详情/编辑、设置、附件、测试
 
 （待阶段四、五完成后继续）
+
+---
+
+## 2026/04/30 (下午)
+
+### 阶段四：UI 设计还原 ✅
+
+#### 4.1 基于 Stitch MCP 还原设计系统 ✅
+
+**完成内容：**
+
+- 使用 Stitch MCP 获取项目 "AtHand: Secure Info Manager" 的设计系统
+- 获取 HTML 代码分析实际使用的颜色值（确认是 LIGHT 模式，而非 DARK）
+- 配置 Tailwind v3 颜色系统为浅色主题
+
+**关键颜色值（LIGHT mode）：**
+- `primary`: #0056d2（蓝色）
+- `background`: #f8f9fa（浅灰）
+- `surface`: #f8f9fa
+- `on-surface`: #2b3437（深色文字）
+- `on-surface-variant`: #586064
+
+**创建的文件：**
+
+- `src/theme/colors.ts` - 颜色 token 定义
+- `src/theme/index.ts` - 主题模块导出
+- `global.css` - Tailwind 指令文件（项目根目录）
+
+**更新的文件：**
+
+- `tailwind.config.js` - 添加完整 Material Design 颜色体系
+- `src/app/_layout.tsx` - 导入 global.css，配置 StatusBar
+
+#### 4.2 更新所有 UI 组件 ✅
+
+**完成内容：**
+
+- 更新 `Button.tsx` - primary 使用蓝色渐变，secondary 使用 surface 背景
+- 更新 `Input.tsx` - 浅色背景，深色文字
+- 更新 `EmptyState.tsx` - 使用 SF Symbols 图标
+- 更新 `CategoryChip.tsx` - selected 状态使用 primary 背景
+- 更新 `DocumentCard.tsx` - 浅色卡片，阴影效果，SF Symbols 图标
+
+#### 4.3 更新所有页面 ✅
+
+**完成内容：**
+
+- `src/app/index.tsx` - 首页：安全状态卡片、分类网格、最近使用列表、底部导航 + FAB
+- `src/app/document/[id]/index.tsx` - 详情页：加密状态显示、内容卡片、时间元数据
+- `src/app/document/[id]/edit.tsx` - 编辑页：安全提示、分类选择、表单输入
+- `src/app/new.tsx` - 新建页：安全提示、分类选择、表单输入
+- `src/app/settings.tsx` - 设置页：分组设置项、图标 + 文字布局、开关样式
+- `src/app/search.tsx` - 搜索页：搜索框、搜索历史、结果列表
+- `src/app/trash.tsx` - 回收站：信息提示、删除列表
+
+**验证状态：**
+
+- ✅ `pnpm tsc --noEmit` 无错误
+- ✅ 用户验证通过，样式正常显示
+
+**技术决策：**
+
+- 使用 Tailwind v3 硬编码颜色值（而非 CSS 变量）
+- 使用 expo-symbols SF Symbols 图标系统
+- 图标名称使用 SF Symbols 点号分隔格式（如 `person.badge.key.fill`）
+- 动态图标名称使用 `as any` 类型断言避免 TypeScript 类型检查错误
+
+**注意事项：**
+
+- NativeWind v4 使用 `@theme` 指令定义 CSS 变量，但本项目使用 Tailwind v3
+- Tailwind v3 直接在 `tailwind.config.js` 中定义颜色，无需 CSS 变量
+- `_layout.tsx` 导入路径为 `../../global.css`（相对于 `src/app/` 目录）
