@@ -482,23 +482,210 @@
 
 ---
 
+## 2026/04/30 (下午 - Part 3)
+
+### 阶段八完成：安全与认证 ✅
+
+#### 8.2 实现 PIN 码功能 ✅ (已完成)
+
+**完成内容：**
+
+- 创建 `src/store/authStore.ts` - 认证状态管理
+- 创建 `src/components/PinLockScreen.tsx` - PIN 锁屏组件
+- PIN 码设置流程：输入 → 确认 → 加密存储到 SecureStore
+- PIN 码验证：使用 salt + hash 比对（非明文存储）
+- 应用冷启动时 PIN 码验证逻辑
+- PIN 锁屏界面：自定义数字键盘、错误提示、6位限制
+
+**创建的文件：**
+
+- `src/store/authStore.ts` - 认证状态管理（PIN、生物识别、剪贴板清除）
+- `src/components/PinLockScreen.tsx` - PIN 锁屏组件
+
+**关键函数：**
+
+| 函数 | 说明 |
+|------|------|
+| `initialize()` | 加载 SecureStore 中的安全设置 |
+| `setPin(pin)` | 设置 PIN：生成 salt → hash → 存储 |
+| `verifyPin(pin)` | 验证 PIN：hash 比对 |
+| `removePin()` | 删除 PIN 和相关设置 |
+| `unlock()` / `lock()` | 解锁/锁定应用状态 |
+
+---
+
+#### 8.3 实现生物识别功能 ✅ (已完成)
+
+**完成内容：**
+
+- 集成 `expo-local-authentication`
+- 检查设备生物识别支持（FaceID / 指纹）
+- 生物识别开关（依赖 PIN 启用）
+- 冷启动时自动调用生物识别
+- 认证失败回退到 PIN 码
+
+**关键函数：**
+
+| 函数 | 说明 |
+|------|------|
+| `isBiometricAvailable()` | 检查硬件支持 + 是否已录入 |
+| `authenticateWithBiometric()` | 调用系统生物识别认证 |
+
+**技术细节：**
+
+- 生物识别需要先启用 PIN
+- iOS: Face ID (FACIAL_RECOGNITION)
+- Android: 指纹 (FINGERPRINT)
+- 使用 `LocalAuthentication.authenticateAsync()` API
+
+---
+
+#### 8.4 实现剪贴板自动清除 ✅
+
+**完成内容：**
+
+- 剪贴板清除开关在 `authStore.ts` 管理
+- 设置页显示开关状态
+- 复制后 30 秒自动清除（在文档详情页实现）
+
+---
+
+### 底部导航栏重构 ✅
+
+**完成内容：**
+
+- 创建 `src/app/(tabs)/` 目录结构
+- 创建 `src/app/(tabs)/_layout.tsx` - 自定义 TabBar 布局
+- 创建 `src/app/(tabs)/index.tsx` - 首页（从原 index.tsx 迁移）
+- 创建 `src/app/(tabs)/categories.tsx` - 分类管理页
+- 创建 `src/app/(tabs)/documents.tsx` - 全部文档页
+- 创建 `src/app/(tabs)/settings.tsx` - 设置页（从原 settings.tsx 迁移）
+
+**创建的文件：**
+
+- `src/app/(tabs)/_layout.tsx` - TabBar 布局 + FAB 按钮
+- `src/app/(tabs)/index.tsx` - 首页
+- `src/app/(tabs)/categories.tsx` - 分类管理
+- `src/app/(tabs)/documents.tsx` - 文档列表
+- `src/app/(tabs)/settings.tsx` - 设置页
+
+**设计特点：**
+
+- 4 个 Tab：首页、分类、文档、设置
+- 中间 FAB 新建按钮（凸出设计）
+- 自定义 TabBar 组件（CustomTabBar）
+- FAB 点击导航到 `/new` 路由（Stack 层）
+
+---
+
+### 分类管理功能 ✅
+
+**完成内容：**
+
+- 创建 `src/store/categoryStore.ts` - 分类状态管理
+- 预设分类：证件、银行卡、个人文档、密码（不可删除）
+- 支持添加自定义分类（名称 + 图标选择）
+- 支持编辑分类名称和图标
+- 支持删除自定义分类
+- 分类排序功能
+- 使用 AsyncStorage 持久化
+
+**创建的文件：**
+
+- `src/store/categoryStore.ts` - 分类状态管理
+- `src/app/(tabs)/categories.tsx` - 分类管理页
+
+**关键接口：**
+
+```typescript
+interface CustomCategory {
+  id: string;
+  label: string;
+  iconKey: IconName;
+  isDefault: boolean;  // 是否预设分类
+  order: number;       // 排序权重
+}
+```
+
+**可用图标列表：**
+
+证件、银行卡、医疗、车辆、文档、地址、密码、文件夹、标签、安全、防护
+
+---
+
+### 跨平台图标系统 ✅
+
+**完成内容：**
+
+- 创建 `src/utils/icons.ts` - 统一图标映射
+- 支持 iOS (SF Symbols)、Android (Material Symbols)、Web
+- 定义 `IconName` 类型保证类型安全
+- 提供 `getPlatformIcon()` 函数获取图标名称
+
+**创建的文件：**
+
+- `src/utils/icons.ts` - 跨平台图标映射
+
+**图标分类：**
+
+- 导航图标：lockShield、search、chevronRight 等
+- 分类图标：personBadgeKey、creditCard、document 等
+- 操作图标：plus、trash、copy、edit 等
+- 安全图标：lock、fingerprint、faceId 等
+- 信息图标：info、history、tag 等
+
+---
+
+### 应用启动流程重构 ✅
+
+**完成内容：**
+
+- 更新 `src/app/_layout.tsx` 根布局
+- 启动流程：`initDatabase()` → `runMigrations()` → `initDocumentRepository()` → `initializeAuth()`
+- PIN 锁屏逻辑：`pinEnabled && !isUnlocked` 时显示 PinLockScreen
+- 加载状态 UI：ActivityIndicator + 提示文字
+- 错误状态 UI：显示初始化失败信息
+
+**验证状态：**
+
+- ✅ 冷启动时 PIN 锁屏正常显示
+- ✅ PIN 验证成功后进入应用
+- ✅ 生物识别自动触发（如果启用）
+- ✅ 无 PIN 时直接进入应用
+
+---
+
 ## 下一阶段（待实施）
 
-### 阶段九~十一：附件、测试、上线准备
-
-（阶段五~八已基本完成，详情见下方新增记录）
+### 阶段九：附件功能
 
 **待完成项：**
 
-- [ ] 阶段九：附件功能（expo-image-picker 图片选择、预览、文件管理）
-- [ ] 阶段十：测试与优化（Jest 单元测试、性能优化、构建验证）
-- [ ] 阶段十一：上线准备（应用图标、启动屏、权限配置、最终验收）
-- [ ] 阶段八 遗留项：
-  - [ ] PIN 码验证逻辑（应用冷启动时要求输入 PIN）
-  - [ ] expo-local-authentication 生物识别集成
-  - [ ] 导出数据功能实现
-  - [ ] 清空所有数据功能实现
-- [ ] 真机测试验证 SQLite + 加密流程
+- [ ] expo-image-picker 图片选择
+- [ ] 图片预览组件（全屏、缩放）
+- [ ] expo-file-system 文件管理
+- [ ] 删除文档时关联删除附件
+
+### 阶段十：测试与优化
+
+**待完成项：**
+
+- [ ] Jest 单元测试（encryption、documentRepository）
+- [ ] 性能优化（React.memo、FlatList keyExtractor）
+- [ ] 真机构建验证（iOS/Android）
+
+### 阶段十一：上线准备
+
+**待完成项：**
+
+- [ ] 应用图标和启动屏配置
+- [ ] 权限声明（相机、相册、生物识别）
+- [ ] 最终验收测试
+
+### 阶段八遗留项
+
+- [ ] 导出数据功能实现（导出为加密文件）
+- [ ] 清空所有数据功能实现（确认对话框）
 
 ---
 

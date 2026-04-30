@@ -5,12 +5,15 @@
 ```
 src/
 ├── app/                    # Expo Router 页面 (文件路由)
-│   ├── _layout.tsx         # 根布局
-│   ├── index.tsx           # 首页 /
-│   ├── index.css           # Tailwind 指令
+│   ├── _layout.tsx         # 根布局（数据库初始化 + PIN 锁屏）
+│   ├── (tabs)/             # Tab 布局目录
+│   │   ├── _layout.tsx     # TabBar 布局 + FAB
+│   │   ├── index.tsx       # 首页 /
+│   │   ├── categories.tsx  # 分类管理 /categories
+│   │   ├── documents.tsx   # 全部文档 /documents
+│   │   └── settings.tsx    # 设置页 /settings
 │   ├── search.tsx          # 搜索页 /search
 │   ├── trash.tsx           # 回收站 /trash
-│   ├── settings.tsx        # 设置页 /settings
 │   ├── new.tsx             # 新建文档 /new
 │   └── document/[id]/     # 动态路由
 │       ├── index.tsx       # 文档详情 /document/:id
@@ -18,11 +21,12 @@ src/
 ├── components/             # UI 组件
 │   ├── ui/                 # 基础组件
 │   │   ├── Button.tsx      # 按钮 (primary/secondary/danger/ghost)
-│   │   ├── Input.tsx        # 输入框
+│   │   ├── Input.tsx       # 输入框
 │   │   ├── CategoryChip.tsx # 分类标签
 │   │   └── EmptyState.tsx   # 空状态
-│   └── document/            # 文档组件
-│       └── DocumentCard.tsx # 文档卡片
+│   ├── document/           # 文档组件
+│   │   └── DocumentCard.tsx # 文档卡片
+│   └── PinLockScreen.tsx   # PIN 锁屏组件
 ├── theme/                  # 主题配置
 │   ├── colors.ts           # Material Design 颜色 token 定义
 │   └── index.ts            # 主题模块导出
@@ -30,18 +34,21 @@ src/
 │   ├── index.ts            # 统一导出
 │   ├── schema.ts           # 表结构定义
 │   ├── database.ts         # 数据库初始化和连接管理
-│   └── migrations.ts      # 数据库迁移管理
+│   └── migrations.ts       # 数据库迁移管理
 ├── features/               # 业务模块
 │   └── document/
 │       ├── types.ts        # Document 数据模型
 │       └── documentRepository.ts  # 文档 Repository（SQLite + 加密）
 ├── store/                  # Zustand 状态库
 │   ├── documentStore.ts    # 文档状态 (CRUD、搜索、软删除)
-│   ├── settingsStore.ts   # 设置状态 (PIN、生物识别、剪贴板)
+│   ├── settingsStore.ts    # 设置状态 (遗留，待移除)
+│   ├── authStore.ts        # 认证状态 (PIN、生物识别、剪贴板)
+│   ├── categoryStore.ts    # 分类状态 (自定义分类管理)
 │   └── uiStore.ts          # UI 状态 (搜索历史、分类筛选)
 └── utils/                  # 工具函数
     ├── crypto.ts           # 密钥生成/存储（expo-crypto + expo-secure-store）
-    └── encryption.ts       # AES-256-CBC 加密/解密（crypto-js）
+    ├── encryption.ts       # AES-256-CBC 加密/解密（crypto-js）
+    └── icons.ts            # 跨平台图标映射（SF Symbols + Material）
 ```
 
 ---
@@ -376,7 +383,177 @@ isEncrypted(text: string): boolean
 
 ---
 
-## src/store/ 目录
+## src/app/(tabs)/ 目录（Tab 布局）
+
+### (tabs)/_layout.tsx
+TabBar 布局和自定义 TabBar 组件。
+- 使用 Expo Router `Tabs` 组件
+- 4 个 Tab：首页、分类、文档、设置
+- 自定义 `CustomTabBar` 组件替代默认 TabBar
+- **FAB 按钮**：中间凸出的新建按钮，点击导航到 `/new`（Stack 层）
+- TabBar 样式：浅色背景、分隔线、高度 60 + 安全区域
+
+### (tabs)/index.tsx
+首页（从原 `app/index.tsx` 迁移）。
+- 顶部标题栏（"即取" + 搜索入口 + 用户头像）
+- 安全状态卡片（本地加密提示）
+- 分类网格（4 个常用分类，显示文档数量）
+- 最近使用列表（前 10 条）
+- 下拉刷新功能
+
+### (tabs)/categories.tsx
+分类管理页。
+- 分类列表（预设 + 自定义）
+- 添加分类 Modal（名称 + 图标选择）
+- 编辑分类 Modal（点击分类触发）
+- 删除分类（长按触发，预设分类不可删除）
+- 信息提示 Banner
+
+### (tabs)/documents.tsx
+全部文档页。
+- 文档列表（FlatList 渲染）
+- 分类筛选 chips（横向滚动）
+- 搜索入口按钮
+- 文档数量统计显示
+
+### (tabs)/settings.tsx
+设置页（从原 `app/settings.tsx` 迁移，重构使用 authStore）。
+- 安全设置：PIN 码开关、生物识别开关、剪贴板清除开关
+- PIN 设置流程（Modal：输入 → 确认）
+- 数据管理：导出数据、清空数据（待实现）
+- 关于：版本、隐私政策、使用条款
+
+---
+
+## src/components/PinLockScreen.tsx
+
+PIN 锁屏组件，全屏覆盖应用入口。
+
+```typescript
+interface PinLockScreenProps {
+  onUnlock: () => void;
+}
+```
+
+**功能：**
+- 自定义数字键盘（1-9、0、删除）
+- PIN 显示（6 个圆点）
+- 错误提示（"PIN码错误"）
+- 生物识别按钮（如果可用且启用）
+- 自动提交（输入 6 位自动验证）
+
+**使用场景：**
+- `app/_layout.tsx` 中：`pinEnabled && !isUnlocked` 时显示
+- 应用冷启动时要求验证 PIN
+
+---
+
+## src/store/authStore.ts
+
+认证状态管理，替代原 `settingsStore.ts` 的安全设置部分。
+
+```typescript
+interface AuthState {
+  isUnlocked: boolean;          // 应用是否已解锁
+  pinEnabled: boolean;          // PIN 是否启用
+  biometricEnabled: boolean;    // 生物识别是否启用
+  clipboardAutoClear: boolean;  // 剪贴板自动清除
+  isInitialized: boolean;       // 是否已初始化
+
+  initialize(): Promise<void>;  // 从 SecureStore 加载设置
+  verifyPin(pin): Promise<boolean>;
+  setPin(pin): Promise<void>;
+  removePin(): Promise<void>;
+  toggleBiometric(enabled): Promise<void>;
+  authenticateWithBiometric(): Promise<boolean>;
+  isBiometricAvailable(): Promise<{ available, type }>;
+}
+```
+
+**安全策略：**
+- PIN 存储：salt + hash（非明文），存于 SecureStore
+- PIN 长度：4-6 位数字
+- 生物识别：依赖 PIN 启用，调用 `expo-local-authentication`
+- 设置持久化：JSON 存于 SecureStore (`at_hand_security_settings`)
+
+---
+
+## src/store/categoryStore.ts
+
+分类状态管理，支持自定义分类。
+
+```typescript
+interface CustomCategory {
+  id: string;
+  label: string;
+  iconKey: IconName;
+  isDefault: boolean;  // 是否预设分类（不可删除）
+  order: number;       // 排序权重
+}
+```
+
+**预设分类：**
+- ID_CARD（证件）、BANK_CARD（银行卡）、CONTRACT（个人文档）、OTHER（密码）
+
+**功能：**
+- `addCategory()`：添加自定义分类
+- `removeCategory()`：删除自定义分类（预设不可删）
+- `updateCategory()`：编辑分类名称/图标
+- `reorderCategories()`：重新排序
+- 持久化：使用 AsyncStorage (`category-storage`)
+
+---
+
+## src/utils/icons.ts
+
+跨平台图标映射系统。
+
+```typescript
+export type IconName = 'lockShield' | 'search' | 'creditCard' | ...;
+
+export const icons: Record<IconName, { ios, android, web }> = {
+  lockShield: { ios: 'lock.shield', android: 'shield_lock', web: 'shield_lock' },
+  creditCard: { ios: 'creditcard.fill', android: 'credit_card', web: 'credit_card' },
+  ...
+};
+
+export function getPlatformIcon(icon: IconName): any;
+```
+
+**设计要点：**
+- iOS 使用 SF Symbols（点号分隔命名）
+- Android/Web 使用 Material Symbols
+- `getPlatformIcon()` 返回图标名称对象，供 `SymbolView` 使用
+- 类型安全：`IconName` 类型保证编译检查
+
+---
+
+## src/app/_layout.tsx (更新)
+
+根布局，增加启动流程和 PIN 锁屏逻辑。
+
+**启动流程：**
+```
+1. initDatabase()     → SQLite 初始化
+2. runMigrations()    → 数据库迁移
+3. initDocumentRepository() → 加载主密钥
+4. initializeAuth()   → 加载 PIN/生物识别设置
+```
+
+**渲染逻辑：**
+1. 错误状态 → 显示错误信息
+2. 加载中 → ActivityIndicator
+3. PIN 启用且未解锁 → PinLockScreen
+4. 应用就绪 → Stack 路由
+
+---
+
+## src/store/ 目录（更新）
+
+### settingsStore.ts (遗留)
+原设置状态管理，**已被 authStore.ts 替代**。
+- 仅保留 UI 状态部分
+- 待移除或合并到 authStore
 
 ### documentStore.ts
 文档状态管理（UI 状态层 + Repository 调用层）。
@@ -412,20 +589,6 @@ interface DocumentState {
 - **真实数据源**：SQLite（通过 documentRepository）
 - **Store 角色**：UI 状态缓存、加载/错误状态管理、异步操作封装
 - 所有操作均为异步函数，操作完成后自动刷新缓存
-
-### settingsStore.ts
-设置状态管理。
-```typescript
-interface Settings {
-  pinEnabled: boolean;
-  pin: string | undefined;
-  biometricEnabled: boolean;
-  clipboardAutoClear: boolean;
-}
-```
-- PIN 码：明文存储（待加密）
-- 生物识别：待集成 expo-local-authentication
-- 剪贴板清除：30 秒自动清除（待集成）
 
 ### uiStore.ts
 UI 状态管理。
@@ -550,9 +713,15 @@ initDatabase() → runMigrations() → initDocumentRepository() → 应用就绪
 - [x] expo-secure-store 密钥存储（✅ 工具层 + 业务层均已完成）
 - [x] Store 层迁移：将 `documentStore` 从内存存储切换为调用 `documentRepository`（✅ 2026/04/30）
 - [x] 应用启动时调用 `initDatabase()` 和 `initDocumentRepository()`（✅ 2026/04/30）
-- [ ] expo-local-authentication 生物识别
-- [ ] expo-clipboard 剪贴板自动清除（已集成，待真机测试）
+- [x] expo-local-authentication 生物识别（✅ 2026/04/30 authStore.ts）
+- [x] PIN 码验证逻辑（✅ 2026/04/30 PinLockScreen.tsx）
+- [x] 底部导航栏重构（✅ 2026/04/30 (tabs)/ 目录）
+- [x] 分类管理功能（✅ 2026/04/30 categoryStore.ts + categories.tsx）
+- [x] 跨平台图标系统（✅ 2026/04/30 icons.ts）
+- [ ] expo-clipboard 剪贴板自动清除（已集成设置，待在文档详情页实现清除逻辑）
 - [ ] expo-image-picker 附件功能
+- [ ] 导出数据功能
+- [ ] 清空所有数据功能
 
 ---
 
