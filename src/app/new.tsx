@@ -89,8 +89,9 @@ export default function NewDocumentScreen() {
       });
 
       router.replace({ pathname: '/document/[id]', params: { id: newDoc.id } });
-    } catch {
-      Alert.alert('错误', '保存失败，请重试');
+    } catch (err) {
+      console.error('[NewDocument] Save failed:', err);
+      Alert.alert('错误', `保存失败: ${err instanceof Error ? err.message : '请重试'}`);
     } finally {
       setIsSaving(false);
     }

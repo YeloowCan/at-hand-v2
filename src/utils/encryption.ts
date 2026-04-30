@@ -2,12 +2,13 @@
  * AES-256-CBC encryption/decryption utilities
  *
  * Uses crypto-js for cross-platform AES encryption in Expo/React Native.
- * Each encryption uses a random IV to ensure ciphertext uniqueness.
+ * Each encryption uses a random IV generated via expo-crypto (not crypto-js internal).
  *
  * Ciphertext format: "base64(iv):base64(ciphertext)"
  */
 
 import CryptoJS from 'crypto-js';
+import * as ExpoCrypto from 'expo-crypto';
 import { generateEncryptionKey, retrieveKey, storeKey } from './crypto';
 
 const MASTER_KEY_ID = 'master_encryption_key';
@@ -44,15 +45,34 @@ export async function deleteMasterKey(): Promise<void> {
 // ------------------------------------------------------------------
 
 /**
+ * Generate random bytes using expo-crypto and convert to CryptoJS WordArray
+ */
+async function getRandomWordArray(length: number): Promise<CryptoJS.lib.WordArray> {
+  const bytes = await ExpoCrypto.getRandomBytesAsync(length);
+  // Convert Uint8Array to WordArray
+  const words: number[] = [];
+  for (let i = 0; i < bytes.length; i += 4) {
+    words.push(
+      (bytes[i] << 24) |
+      (bytes[i + 1] << 16) |
+      (bytes[i + 2] << 8) |
+      bytes[i + 3]
+    );
+  }
+  return CryptoJS.lib.WordArray.create(words, length);
+}
+
+/**
  * Encrypt plaintext using AES-256-CBC.
  *
  * @param plaintext - Text to encrypt
  * @param key - 256-bit key as base64 string (32 bytes)
  * @returns Ciphertext in format "base64(iv):base64(ciphertext)"
  */
-export function encrypt(plaintext: string, key: string): string {
+export async function encrypt(plaintext: string, key: string): Promise<string> {
   const keyWA = CryptoJS.enc.Base64.parse(key);
-  const iv = CryptoJS.lib.WordArray.random(IV_LENGTH);
+  // Use expo-crypto for random IV (crypto-js internal random doesn't work in RN)
+  const iv = await getRandomWordArray(IV_LENGTH);
 
   const encrypted = CryptoJS.AES.encrypt(plaintext, keyWA, {
     iv,

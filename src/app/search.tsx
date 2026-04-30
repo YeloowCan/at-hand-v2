@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react';
-import { View, Text, TextInput, Pressable, FlatList } from 'react-native';
+import { useState, useCallback, useEffect } from 'react';
+import { View, Text, TextInput, Pressable, FlatList, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
@@ -14,6 +14,8 @@ export default function SearchScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<Document[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
   const recentSearches = useUIStore((state) => state.recentSearches);
   const addRecentSearch = useUIStore((state) => state.addRecentSearch);
@@ -22,9 +24,30 @@ export default function SearchScreen() {
 
   const searchDocuments = useDocumentStore((state) => state.searchDocuments);
 
-  const filteredDocuments = query.trim()
-    ? searchDocuments(query)
-    : [];
+  // Perform search when query changes
+  useEffect(() => {
+    const performSearch = async () => {
+      if (!query.trim()) {
+        setSearchResults([]);
+        return;
+      }
+
+      setIsSearching(true);
+      try {
+        const results = await searchDocuments(query);
+        setSearchResults(results);
+      } catch (err) {
+        console.error('[Search] Failed:', err);
+        setSearchResults([]);
+      } finally {
+        setIsSearching(false);
+      }
+    };
+
+    // Debounce search
+    const timer = setTimeout(performSearch, 200);
+    return () => clearTimeout(timer);
+  }, [query, searchDocuments]);
 
   const handleSearch = useCallback((text: string) => {
     setQuery(text);
@@ -50,6 +73,13 @@ export default function SearchScreen() {
   ), [handleDocumentPress]);
 
   const renderEmpty = () => {
+    if (isSearching) {
+      return (
+        <View className="flex-1 justify-center items-center py-8">
+          <ActivityIndicator size="large" color="#0056d2" />
+        </View>
+      );
+    }
     if (query.trim()) {
       return (
         <EmptyState
@@ -151,7 +181,7 @@ export default function SearchScreen() {
       {/* Search Results */}
       {query.trim() ? (
         <FlatList
-          data={filteredDocuments}
+          data={searchResults}
           renderItem={renderDocument}
           keyExtractor={(item) => item.id}
           contentContainerClassName="p-4 flex-grow"

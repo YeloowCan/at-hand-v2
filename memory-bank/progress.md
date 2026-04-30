@@ -377,28 +377,96 @@
 
 ---
 
+## 2026/04/30 (下午 - Part 2)
+
+### Store 层迁移与 Repository 接入 ✅
+
+#### 1. 应用启动初始化 ✅
+
+**完成内容：**
+
+- 更新 `src/app/_layout.tsx`，在应用启动时执行初始化流程
+- 初始化顺序：`initDatabase()` → `runMigrations()` → `initDocumentRepository()`
+- 添加加载状态 UI（ActivityIndicator + 提示文字）
+- 添加错误状态 UI（显示初始化失败信息）
+
+**更新的文件：**
+
+- `src/app/_layout.tsx` - 添加 useEffect 初始化、加载/错误状态 UI
+
+---
+
+#### 2. Store 层迁移 ✅
+
+**完成内容：**
+
+- 将 `documentStore.ts` 从内存存储切换为调用 `documentRepository` 函数
+- 所有 CRUD 操作改为异步函数（返回 Promise）
+- 添加 `loadDocuments` / `loadDeletedDocuments` 数据加载函数
+- 添加 `isLoading` / `error` 状态管理
+- 操作完成后自动刷新文档列表（保持 UI 状态同步）
+
+**更新的文件：**
+
+- `src/store/documentStore.ts` - 重构为 Repository 调用层 + UI 状态管理
+
+**关键接口变化：**
+
+| 函数 | 旧签名 | 新签名 |
+|------|--------|--------|
+| `getDocument` | `(id) => Document \| undefined` | `(id) => Promise<Document \| null>` |
+| `listDocuments` | `(category?) => Document[]` | `(category?) => Promise<Document[]>` |
+| `searchDocuments` | `(query) => Document[]` | `(query) => Promise<Document[]>` |
+| `markAsUsed` | `(id) => void` | `(id) => Promise<void>` |
+| 所有 CRUD 操作 | 同步 | 异步 (Promise) |
+
+---
+
+#### 3. 页面层适配异步 API ✅
+
+**完成内容：**
+
+- 更新所有页面以适配新的异步 Store API
+- 添加加载状态 UI（首页、详情页、编辑页、回收站）
+- 使用 `useEffect` 在页面加载时调用数据加载函数
+- 搜索页添加防抖处理（200ms）
+
+**更新的文件：**
+
+- `src/app/index.tsx` - 首页：`loadDocuments` / `listDocuments` 异步调用
+- `src/app/search.tsx` - 搜索页：`searchDocuments` 异步搜索 + 防抖
+- `src/app/trash.tsx` - 回收站：`loadDeletedDocuments` / `restoreDocument` / `permanentDeleteDocument` 异步操作
+- `src/app/document/[id]/index.tsx` - 详情页：`getDocument` / `markAsUsed` / `softDeleteDocument` 异步操作
+- `src/app/document/[id]/edit.tsx` - 编辑页：`getDocument` / `updateDocument` 异步操作
+
+**验证状态：**
+
+- ✅ `pnpm tsc --noEmit` 无错误
+- ✅ `pnpm eslint src/app src/store` 仅 warnings，无 errors
+
+---
+
+**技术决策：**
+
+- Store 层保留为 UI 状态管理 + Repository 调用层的角色，而非完全删除
+- 原因：需要维护 `isLoading` / `error` 状态供 UI 使用，同时作为 Repository 的缓存层
+- 数据流：`Component → Store (async) → Repository → SQLite (加密存储)`
+- 加载策略：首页初始化时加载全部文档，分类筛选在内存中执行
+
+---
+
 ## 下一阶段（待实施）
-
-### 阶段四：核心 UI 组件
-
-- 4.1 创建主题配置（待实现）
-- 4.2 创建基础 Button 组件（✅ 已存在，需验证）
-- 4.3 创建基础 Input 组件（✅ 已存在，需验证）
-- 4.4 创建 DocumentCard 组件（✅ 已存在，需验证）
-- 4.5 创建 CategoryChip 组件（✅ 已存在，需验证）
-- 4.6 创建 EmptyState 组件（✅ 已存在，需验证）
-
-### 阶段五：首页实现
-
-- 5.1 实现首页布局（✅ 已存在，待接入 Repository）
-- 5.2 实现首页搜索入口（✅ 已存在，待接入 Repository）
-- 5.3 实现分类筛选（✅ 已存在，待接入 Repository）
-- 5.4 实现最近使用列表（✅ 已存在，待接入 Repository）
-- 5.5 实现新建按钮（✅ 已存在，待接入 Repository）
 
 ### 阶段六~十：搜索、文档详情/编辑、设置、附件、测试
 
-（待阶段四、五完成后继续）
+（阶段五已完成，Store 层已接入 Repository，数据持久化已生效）
+
+**待完成项（来自 architecture.md）：**
+
+- [ ] expo-local-authentication 生物识别
+- [ ] expo-clipboard 剪贴板自动清除（已集成，待测试）
+- [ ] expo-image-picker 附件功能
+- [ ] 真机测试验证 SQLite + 加密流程
 
 ---
 

@@ -90,8 +90,8 @@ export async function createDocument(
   const id = generateId();
   const now = Date.now();
 
-  const titleEncrypted = encrypt(input.title, key);
-  const contentEncrypted = encrypt(input.content, key);
+  const titleEncrypted = await encrypt(input.title, key);
+  const contentEncrypted = await encrypt(input.content, key);
 
   await db.runAsync(
     `INSERT INTO documents (
@@ -169,8 +169,8 @@ export async function updateDocument(
       updated_at = ?, last_used_at = ?, is_deleted = ?
      WHERE id = ?`,
     [
-      encrypt(updated.title, key),
-      encrypt(updated.content, key),
+      await encrypt(updated.title, key),
+      await encrypt(updated.content, key),
       updated.category,
       JSON.stringify(updated.tags),
       JSON.stringify(updated.attachments),

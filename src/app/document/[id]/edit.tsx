@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,7 +16,7 @@ import { SymbolView } from 'expo-symbols';
 import { useDocumentStore } from '@/store/documentStore';
 import Button from '@/components/ui/Button';
 import CategoryChip from '@/components/ui/CategoryChip';
-import type { DocumentCategory } from '@/features/document/types';
+import type { Document, DocumentCategory } from '@/features/document/types';
 import { getPlatformIcon } from '@/utils/icons';
 
 const CATEGORIES: { value: DocumentCategory; label: string }[] = [
@@ -33,19 +34,40 @@ export default function EditDocumentScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const document = useDocumentStore((state) =>
-    state.documents.find((d) => d.id === id)
-  );
+  const [document, setDocument] = useState<Document | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
+  const [category, setCategory] = useState<DocumentCategory>('OTHER');
+  const [tagInput, setTagInput] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const getDocument = useDocumentStore((state) => state.getDocument);
   const updateDocument = useDocumentStore((state) => state.updateDocument);
 
-  const [title, setTitle] = useState(document?.title || '');
-  const [content, setContent] = useState(document?.content || '');
-  const [category, setCategory] = useState<DocumentCategory>(
-    document?.category || 'OTHER'
-  );
-  const [tagInput, setTagInput] = useState('');
-  const [tags, setTags] = useState<string[]>(document?.tags || []);
-  const [isSaving, setIsSaving] = useState(false);
+  // Load document on mount
+  useEffect(() => {
+    const loadDoc = async () => {
+      if (!id) return;
+      setIsLoading(true);
+      try {
+        const doc = await getDocument(id);
+        if (doc) {
+          setDocument(doc);
+          setTitle(doc.title);
+          setContent(doc.content);
+          setCategory(doc.category);
+          setTags(doc.tags);
+        }
+      } catch (err) {
+        console.error('[EditDocument] Failed to load:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadDoc();
+  }, [id, getDocument]);
 
   const handleBack = useCallback(() => {
     const hasChanges =
@@ -105,6 +127,26 @@ export default function EditDocumentScreen() {
       setIsSaving(false);
     }
   }, [title, content, category, tags, document, updateDocument, router]);
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+          <Pressable onPress={handleBack} className="p-2 mr-2">
+            <SymbolView
+              name={getPlatformIcon('chevronLeft')}
+              type="hierarchical"
+              tintColor="#2b3437"
+              size={22}
+            />
+          </Pressable>
+        </View>
+        <View className="flex-1 justify-center items-center px-8">
+          <ActivityIndicator size="large" color="#0056d2" />
+        </View>
+      </View>
+    );
+  }
 
   if (!document) {
     return (

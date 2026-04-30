@@ -2,13 +2,18 @@
  * Crypto utilities for key generation, storage, and derivation
  *
  * Uses expo-crypto for random bytes and hashing.
- * Uses expo-secure-store for key persistence.
+ * Uses expo-secure-store for key persistence on native platforms.
+ * Uses localStorage for key persistence on Web (fallback).
  */
 
+import { Platform } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 
 const KEY_STORAGE_PREFIX = 'at_hand_key_';
+
+// Check if we're running on Web platform
+const isWeb = Platform.OS === 'web';
 
 /**
  * Generate a random encryption key (256-bit, base64 encoded)
@@ -19,31 +24,54 @@ export async function generateEncryptionKey(): Promise<string> {
 }
 
 /**
- * Store a key in SecureStore
+ * Store a key in SecureStore (native) or localStorage (web)
  */
 export async function storeKey(keyId: string, key: string): Promise<void> {
-  await SecureStore.setItemAsync(KEY_STORAGE_PREFIX + keyId, key, {
-    requireAuthentication: false,
-  });
+  const fullKey = KEY_STORAGE_PREFIX + keyId;
+
+  if (isWeb) {
+    // Web fallback: use localStorage
+    localStorage.setItem(fullKey, key);
+    console.log('[Crypto] Key stored in localStorage (web fallback)');
+  } else {
+    // Native: use SecureStore
+    await SecureStore.setItemAsync(fullKey, key, {
+      requireAuthentication: false,
+    });
+  }
 }
 
 /**
- * Retrieve a key from SecureStore
+ * Retrieve a key from SecureStore (native) or localStorage (web)
  * Returns null if key does not exist
  */
 export async function retrieveKey(keyId: string): Promise<string | null> {
-  return await SecureStore.getItemAsync(KEY_STORAGE_PREFIX + keyId);
+  const fullKey = KEY_STORAGE_PREFIX + keyId;
+
+  if (isWeb) {
+    // Web fallback: use localStorage
+    return localStorage.getItem(fullKey);
+  } else {
+    // Native: use SecureStore
+    return await SecureStore.getItemAsync(fullKey);
+  }
 }
 
 /**
- * Delete a key from SecureStore
+ * Delete a key from SecureStore (native) or localStorage (web)
  */
 export async function deleteKey(keyId: string): Promise<void> {
-  await SecureStore.deleteItemAsync(KEY_STORAGE_PREFIX + keyId);
+  const fullKey = KEY_STORAGE_PREFIX + keyId;
+
+  if (isWeb) {
+    localStorage.removeItem(fullKey);
+  } else {
+    await SecureStore.deleteItemAsync(fullKey);
+  }
 }
 
 /**
- * Check if a key exists in SecureStore
+ * Check if a key exists in SecureStore (native) or localStorage (web)
  */
 export async function hasKey(keyId: string): Promise<boolean> {
   const value = await retrieveKey(keyId);

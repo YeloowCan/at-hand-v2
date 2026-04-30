@@ -1,10 +1,11 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
   RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,20 +28,36 @@ export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
+  const [filteredDocs, setFilteredDocs] = useState<Document[]>([]);
 
   const documents = useDocumentStore((state) => state.documents);
+  const isLoading = useDocumentStore((state) => state.isLoading);
+  const loadDocuments = useDocumentStore((state) => state.loadDocuments);
   const listDocuments = useDocumentStore((state) => state.listDocuments);
   const selectedCategory = useUIStore((state) => state.selectedCategory);
   const setSelectedCategory = useUIStore((state) => state.setSelectedCategory);
 
-  const displayedDocuments = listDocuments(
-    selectedCategory ? (selectedCategory as DocumentCategory) : undefined
-  );
+  // Load documents on mount
+  useEffect(() => {
+    loadDocuments();
+  }, [loadDocuments]);
 
-  const onRefresh = useCallback(() => {
+  // Filter documents by category
+  useEffect(() => {
+    const filterDocs = async () => {
+      const docs = await listDocuments(
+        selectedCategory ? (selectedCategory as DocumentCategory) : undefined
+      );
+      setFilteredDocs(docs);
+    };
+    filterDocs();
+  }, [selectedCategory, documents, listDocuments]);
+
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 500);
-  }, []);
+    await loadDocuments();
+    setRefreshing(false);
+  }, [loadDocuments]);
 
   const handleSearchPress = useCallback(() => {
     router.push('/search');
@@ -77,6 +94,15 @@ export default function HomeScreen() {
     ...cat,
     count: documents.filter((d) => d.category === cat.value && !d.isDeleted).length,
   }));
+
+  if (isLoading && !refreshing) {
+    return (
+      <View className="flex-1 bg-background items-center justify-center">
+        <ActivityIndicator size="large" color="#0056d2" />
+        <Text className="text-on-surface-variant mt-4">加载中...</Text>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-background">
@@ -234,7 +260,7 @@ export default function HomeScreen() {
             </Pressable>
           </View>
 
-          {displayedDocuments.length === 0 ? (
+          {filteredDocs.length === 0 ? (
             <EmptyState
               icon="folder"
               title="暂无文档"
@@ -242,7 +268,7 @@ export default function HomeScreen() {
             />
           ) : (
             <View className="gap-2">
-              {displayedDocuments.slice(0, 10).map((item) => (
+              {filteredDocs.slice(0, 10).map((item) => (
                 <DocumentCard
                   key={item.id}
                   document={item}

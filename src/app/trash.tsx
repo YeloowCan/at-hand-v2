@@ -1,5 +1,5 @@
-import { useCallback } from 'react';
-import { View, Text, FlatList, Pressable, Alert } from 'react-native';
+import { useCallback, useEffect } from 'react';
+import { View, Text, FlatList, Pressable, Alert, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
@@ -14,18 +14,30 @@ export default function TrashScreen() {
   const insets = useSafeAreaInsets();
 
   const deletedDocuments = useDocumentStore((state) => state.deletedDocuments);
+  const isLoading = useDocumentStore((state) => state.isLoading);
+  const loadDeletedDocuments = useDocumentStore((state) => state.loadDeletedDocuments);
   const restoreDocument = useDocumentStore((state) => state.restoreDocument);
   const permanentDeleteDocument = useDocumentStore((state) => state.permanentDeleteDocument);
+
+  // Load deleted documents on mount
+  useEffect(() => {
+    loadDeletedDocuments();
+  }, [loadDeletedDocuments]);
 
   const handleBack = useCallback(() => {
     router.back();
   }, [router]);
 
-  const handleRestore = useCallback((doc: Document) => {
-    restoreDocument(doc.id);
+  const handleRestore = useCallback(async (doc: Document) => {
+    try {
+      await restoreDocument(doc.id);
+      Alert.alert('已恢复', `${doc.title} 已恢复到文档列表`);
+    } catch (err) {
+      Alert.alert('错误', '恢复失败，请重试');
+    }
   }, [restoreDocument]);
 
-  const handlePermanentDelete = useCallback((doc: Document) => {
+  const handlePermanentDelete = useCallback(async (doc: Document) => {
     Alert.alert(
       '永久删除',
       '此操作不可撤销，文档将永远消失。',
@@ -34,7 +46,13 @@ export default function TrashScreen() {
         {
           text: '删除',
           style: 'destructive',
-          onPress: () => permanentDeleteDocument(doc.id),
+          onPress: async () => {
+            try {
+              await permanentDeleteDocument(doc.id);
+            } catch (err) {
+              Alert.alert('错误', '删除失败，请重试');
+            }
+          },
         },
       ]
     );
@@ -70,10 +88,14 @@ export default function TrashScreen() {
         {
           text: '清空全部',
           style: 'destructive',
-          onPress: () => {
-            deletedDocuments.forEach((doc) => {
-              permanentDeleteDocument(doc.id);
-            });
+          onPress: async () => {
+            try {
+              for (const doc of deletedDocuments) {
+                await permanentDeleteDocument(doc.id);
+              }
+            } catch (err) {
+              Alert.alert('错误', '部分文档删除失败');
+            }
           },
         },
       ]
@@ -95,6 +117,15 @@ export default function TrashScreen() {
       description="删除的文档将出现在这里"
     />
   );
+
+  if (isLoading && deletedDocuments.length === 0) {
+    return (
+      <View className="flex-1 bg-background items-center justify-center" style={{ paddingTop: insets.top }}>
+        <ActivityIndicator size="large" color="#0056d2" />
+        <Text className="text-on-surface-variant mt-4">加载中...</Text>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>

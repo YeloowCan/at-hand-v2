@@ -6,6 +6,7 @@ import {
   ScrollView,
   Alert,
   Share,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +15,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useDocumentStore } from '@/store/documentStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import Button from '@/components/ui/Button';
-import type { DocumentCategory } from '@/features/document/types';
+import type { Document, DocumentCategory } from '@/features/document/types';
 import { getPlatformIcon, categoryIcons } from '@/utils/icons';
 
 const CATEGORY_LABELS: Record<DocumentCategory, string> = {
@@ -32,22 +33,35 @@ export default function DocumentDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
+  const [document, setDocument] = useState<Document | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [showCopiedTip, setShowCopiedTip] = useState(false);
 
-  const document = useDocumentStore((state) =>
-    state.documents.find((d) => d.id === id)
-  );
+  const getDocument = useDocumentStore((state) => state.getDocument);
   const softDeleteDocument = useDocumentStore((state) => state.softDeleteDocument);
   const markAsUsed = useDocumentStore((state) => state.markAsUsed);
   const settings = useSettingsStore((state) => state.settings);
 
+  // Load document on mount
   useEffect(() => {
-    if (document) {
-      markAsUsed(document.id);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [document?.id]);
+    const loadDoc = async () => {
+      if (!id) return;
+      setIsLoading(true);
+      try {
+        const doc = await getDocument(id);
+        setDocument(doc);
+        if (doc) {
+          await markAsUsed(doc.id);
+        }
+      } catch (err) {
+        console.error('[DocumentDetail] Failed to load:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadDoc();
+  }, [id, getDocument, markAsUsed]);
 
   const handleBack = useCallback(() => {
     router.back();
@@ -99,14 +113,38 @@ export default function DocumentDetailScreen() {
         {
           text: '删除',
           style: 'destructive',
-          onPress: () => {
-            softDeleteDocument(document.id);
-            router.back();
+          onPress: async () => {
+            try {
+              await softDeleteDocument(document.id);
+              router.back();
+            } catch (err) {
+              Alert.alert('错误', '删除失败，请重试');
+            }
           },
         },
       ]
     );
   }, [document, softDeleteDocument, router]);
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+          <Pressable onPress={handleBack} className="p-2 mr-2">
+            <SymbolView
+              name={getPlatformIcon('chevronLeft')}
+              type="hierarchical"
+              tintColor="#2b3437"
+              size={22}
+            />
+          </Pressable>
+        </View>
+        <View className="flex-1 justify-center items-center px-8">
+          <ActivityIndicator size="large" color="#0056d2" />
+        </View>
+      </View>
+    );
+  }
 
   if (!document) {
     return (

@@ -379,28 +379,39 @@ isEncrypted(text: string): boolean
 ## src/store/ 目录
 
 ### documentStore.ts
-文档状态管理。
+文档状态管理（UI 状态层 + Repository 调用层）。
+
 ```typescript
 interface DocumentState {
-  documents: Document[];      // 未删除文档
-  deletedDocuments: Document[]; // 回收站
+  documents: Document[];      // UI 缓存（非真实数据源）
+  deletedDocuments: Document[]; // 回收站缓存
+  isLoading: boolean;         // 加载状态
+  error: string | null;       // 错误信息
+
+  // 数据加载
+  loadDocuments(): Promise<void>;
+  loadDeletedDocuments(): Promise<void>;
+
+  // CRUD operations (async, call repository)
   createDocument(input): Promise<Document>;
-  getDocument(id): Document | undefined;
+  getDocument(id): Promise<Document | null>;
   updateDocument(id, updates): Promise<void>;
-  softDeleteDocument(id): void;      // 移至回收站
-  restoreDocument(id): void;         // 从回收站恢复
-  permanentDeleteDocument(id): void; // 彻底删除
-  listDocuments(category?): Document[];
-  listDeletedDocuments(): Document[];
-  searchDocuments(query): Document[];
-  markAsUsed(id): void;  // 更新 lastUsedAt
+  softDeleteDocument(id): Promise<void>;
+  restoreDocument(id): Promise<void>;
+  permanentDeleteDocument(id): Promise<void>;
+
+  // Query operations (async, call repository)
+  listDocuments(category?): Promise<Document[]>;
+  listDeletedDocuments(): Promise<Document[]>;
+  searchDocuments(query): Promise<Document[]>;
+
+  // Usage tracking
+  markAsUsed(id): Promise<void>;
 }
 ```
-- `ID` 生成：使用 `Date.now().toString(36) + Math.random().toString(36).substring(2)`
-- 搜索支持标题、内容、标签模糊匹配
-- 列表按 `lastUsedAt` 降序排序
-
-**注意**：当前 Store 仍为内存缓存，真实数据源已迁移至 `documentRepository`（SQLite + 加密）。未来 UI 层应逐步从直接调用 Store 改为调用 Repository。
+- **真实数据源**：SQLite（通过 documentRepository）
+- **Store 角色**：UI 状态缓存、加载/错误状态管理、异步操作封装
+- 所有操作均为异步函数，操作完成后自动刷新缓存
 
 ### settingsStore.ts
 设置状态管理。
@@ -537,10 +548,10 @@ initDatabase() → runMigrations() → initDocumentRepository() → 应用就绪
 - [x] expo-sqlite 数据库持久化（✅ 已通过 documentRepository 集成）
 - [x] AES-256 加密模块（✅ `src/utils/encryption.ts`）
 - [x] expo-secure-store 密钥存储（✅ 工具层 + 业务层均已完成）
-- [ ] Store 层迁移：将 `documentStore` 从内存存储切换为调用 `documentRepository`
-- [ ] 应用启动时调用 `initDatabase()` 和 `initDocumentRepository()`
+- [x] Store 层迁移：将 `documentStore` 从内存存储切换为调用 `documentRepository`（✅ 2026/04/30）
+- [x] 应用启动时调用 `initDatabase()` 和 `initDocumentRepository()`（✅ 2026/04/30）
 - [ ] expo-local-authentication 生物识别
-- [ ] expo-clipboard 剪贴板自动清除
+- [ ] expo-clipboard 剪贴板自动清除（已集成，待真机测试）
 - [ ] expo-image-picker 附件功能
 
 ---
