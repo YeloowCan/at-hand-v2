@@ -5,10 +5,18 @@ import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, Text } from 'react-native';
 import { initDatabase, runMigrations } from '@/db';
 import { initDocumentRepository } from '@/features/document/documentRepository';
+import { useAuthStore } from '@/store/authStore';
+import PinLockScreen from '@/components/PinLockScreen';
 
 export default function RootLayout() {
-  const [isReady, setIsReady] = useState(false);
+  const [isDbReady, setIsDbReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Auth store state
+  const isInitialized = useAuthStore((state) => state.isInitialized);
+  const isUnlocked = useAuthStore((state) => state.isUnlocked);
+  const pinEnabled = useAuthStore((state) => state.pinEnabled);
+  const initializeAuth = useAuthStore((state) => state.initialize);
 
   useEffect(() => {
     async function bootstrap() {
@@ -19,15 +27,18 @@ export default function RootLayout() {
         await runMigrations();
         // Initialize document repository (loads master key)
         await initDocumentRepository();
-        setIsReady(true);
+        setIsDbReady(true);
+        // Initialize auth store (loads PIN settings)
+        await initializeAuth();
       } catch (err) {
         console.error('[Bootstrap] Failed:', err);
         setError(err instanceof Error ? err.message : 'Initialization failed');
       }
     }
     bootstrap();
-  }, []);
+  }, [initializeAuth]);
 
+  // Error state
   if (error) {
     return (
       <View className="flex-1 bg-background items-center justify-center px-4">
@@ -37,7 +48,8 @@ export default function RootLayout() {
     );
   }
 
-  if (!isReady) {
+  // Loading state (database not ready)
+  if (!isDbReady || !isInitialized) {
     return (
       <View className="flex-1 bg-background items-center justify-center">
         <ActivityIndicator size="large" color="#0056d2" />
@@ -46,6 +58,17 @@ export default function RootLayout() {
     );
   }
 
+  // PIN lock screen (if PIN enabled and not unlocked)
+  if (pinEnabled && !isUnlocked) {
+    return (
+      <View className="flex-1 bg-background">
+        <StatusBar style="dark" />
+        <PinLockScreen onUnlock={() => useAuthStore.getState().unlock()} />
+      </View>
+    );
+  }
+
+  // App is ready and unlocked
   return (
     <View className="flex-1 bg-background">
       <StatusBar style="dark" />

@@ -1,9 +1,9 @@
-import { useState, useCallback } from 'react';
-import { View, Text, ScrollView, Pressable, Switch, Alert } from 'react-native';
+import { useState, useCallback, useEffect } from 'react';
+import { View, Text, ScrollView, Pressable, Switch, Alert, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useAuthStore } from '@/store/authStore';
 import Button from '@/components/ui/Button';
 import { getPlatformIcon } from '@/utils/icons';
 
@@ -11,28 +11,61 @@ export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const settings = useSettingsStore((state) => state.settings);
-  const updateSettings = useSettingsStore((state) => state.updateSettings);
+  // Auth store for security settings
+  const pinEnabled = useAuthStore((state) => state.pinEnabled);
+  const biometricEnabled = useAuthStore((state) => state.biometricEnabled);
+  const clipboardAutoClear = useAuthStore((state) => state.clipboardAutoClear);
+  const setPin = useAuthStore((state) => state.setPin);
+  const removePin = useAuthStore((state) => state.removePin);
+  const toggleBiometric = useAuthStore((state) => state.toggleBiometric);
+  const toggleClipboardAutoClear = useAuthStore((state) => state.toggleClipboardAutoClear);
+  const isBiometricAvailable = useAuthStore((state) => state.isBiometricAvailable);
 
   const [isPinSetting, setIsPinSetting] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinConfirm, setPinConfirm] = useState('');
   const [pinStep, setPinStep] = useState<'input' | 'confirm'>('input');
+  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [biometricType, setBiometricType] = useState<string>('none');
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Check biometric availability on mount
+  useEffect(() => {
+    async function checkBiometric() {
+      const { available, type } = await isBiometricAvailable();
+      setBiometricAvailable(available);
+      setBiometricType(type);
+    }
+    checkBiometric();
+  }, [isBiometricAvailable]);
 
   const handleBack = useCallback(() => {
     router.back();
   }, [router]);
 
-  const handlePinToggle = useCallback((value: boolean) => {
-    if (value) {
-      setIsPinSetting(true);
-      setPinInput('');
-      setPinConfirm('');
-      setPinStep('input');
-    } else {
-      updateSettings({ pinEnabled: false, pin: undefined });
-    }
-  }, [updateSettings]);
+  const handlePinToggle = useCallback(
+    async (value: boolean) => {
+      if (value) {
+        // Enable PIN: show setup modal
+        setIsPinSetting(true);
+        setPinInput('');
+        setPinConfirm('');
+        setPinStep('input');
+      } else {
+        // Disable PIN: remove from SecureStore
+        setIsLoading(true);
+        try {
+          await removePin();
+          Alert.alert('成功', 'PIN码已关闭');
+        } catch (err) {
+          Alert.alert('错误', err instanceof Error ? err.message : '关闭PIN码失败');
+        } finally {
+          setIsLoading(false);
+        }
+      }
+    },
+    [removePin]
+  );
 
   const handlePinDigit = useCallback((digit: string) => {
     if (pinStep === 'input') {
@@ -54,7 +87,7 @@ export default function SettingsScreen() {
     }
   }, [pinStep]);
 
-  const handlePinSubmit = useCallback(() => {
+  const handlePinSubmit = useCallback(async () => {
     if (pinStep === 'input') {
       if (pinInput.length < 4) {
         Alert.alert('错误', 'PIN码至少4位');
@@ -67,11 +100,19 @@ export default function SettingsScreen() {
         setPinConfirm('');
         return;
       }
-      updateSettings({ pinEnabled: true, pin: pinInput });
-      setIsPinSetting(false);
-      Alert.alert('成功', 'PIN码已设置');
+
+      setIsLoading(true);
+      try {
+        await setPin(pinInput);
+        setIsPinSetting(false);
+        Alert.alert('成功', 'PIN码已设置');
+      } catch (err) {
+        Alert.alert('错误', err instanceof Error ? err.message : '设置PIN码失败');
+      } finally {
+        setIsLoading(false);
+      }
     }
-  }, [pinStep, pinInput, pinConfirm, updateSettings]);
+  }, [pinStep, pinInput, pinConfirm, setPin]);
 
   const handlePinCancel = useCallback(() => {
     setIsPinSetting(false);
@@ -79,11 +120,41 @@ export default function SettingsScreen() {
     setPinConfirm('');
   }, []);
 
+  const handleBiometricToggle = useCallback(
+    async (value: boolean) => {
+      setIsLoading(true);
+      try {
+        await toggleBiometric(value);
+        if (value) {
+          Alert.alert('成功', '生物识别已开启');
+        }
+      } catch (err) {
+        Alert.alert('错误', err instanceof Error ? err.message : '设置生物识别失败');
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [toggleBiometric]
+  );
+
+  const handleClipboardToggle = useCallback(
+    async (value: boolean) => {
+      try {
+        await toggleClipboardAutoClear(value);
+      } catch (err) {
+        Alert.alert('错误', err instanceof Error ? err.message : '设置失败');
+      }
+    },
+    [toggleClipboardAutoClear]
+  );
+
   const renderPinSetup = () => (
-    <View className="absolute inset-0 bg-background/80 justify-center items-center"
+    <View
+      className="absolute inset-0 bg-background/80 justify-center items-center"
       style={{ top: insets.top }}
     >
-      <View className="bg-surface-container-lowest rounded-2xl p-6 w-[85%] max-w-[340px]"
+      <View
+        className="bg-surface-container-lowest rounded-2xl p-6 w-[85%] max-w-[340px]"
         style={{
           shadowColor: '#000',
           shadowOffset: { width: 0, height: 8 },
@@ -122,6 +193,7 @@ export default function SettingsScreen() {
               key={num}
               className="w-[30%] aspect-[1.5] justify-center items-center"
               onPress={() => handlePinDigit(String(num))}
+              disabled={isLoading}
             >
               <Text className="text-2xl text-on-surface font-medium">{num}</Text>
             </Pressable>
@@ -129,18 +201,21 @@ export default function SettingsScreen() {
           <Pressable
             className="w-[30%] aspect-[1.5] justify-center items-center"
             onPress={handlePinCancel}
+            disabled={isLoading}
           >
             <Text className="text-base text-on-surface-variant">取消</Text>
           </Pressable>
           <Pressable
             className="w-[30%] aspect-[1.5] justify-center items-center"
             onPress={() => handlePinDigit('0')}
+            disabled={isLoading}
           >
             <Text className="text-2xl text-on-surface font-medium">0</Text>
           </Pressable>
           <Pressable
             className="w-[30%] aspect-[1.5] justify-center items-center"
             onPress={handlePinDelete}
+            disabled={isLoading}
           >
             <SymbolView
               name={getPlatformIcon('close')}
@@ -155,15 +230,24 @@ export default function SettingsScreen() {
           title={pinStep === 'input' ? '下一步' : '确认'}
           onPress={handlePinSubmit}
           disabled={pinStep === 'input' ? pinInput.length < 4 : pinConfirm.length < 4}
+          loading={isLoading}
         />
       </View>
     </View>
   );
 
+  const getBiometricLabel = () => {
+    if (biometricType === 'face') {
+      return 'Face ID';
+    }
+    if (biometricType === 'fingerprint') {
+      return '指纹';
+    }
+    return '生物识别';
+  };
+
   return (
-    <View className="flex-1 bg-background"
-      style={{ paddingTop: insets.top }}
-    >
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
       <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
         <Pressable onPress={handleBack} className="p-2 mr-2">
@@ -183,8 +267,9 @@ export default function SettingsScreen() {
           <Text className="text-sm font-semibold text-primary px-4 mb-2">安全</Text>
 
           <View className="bg-surface-container-lowest">
+            {/* PIN Code */}
             <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
-              <View className="flex-row items-center">
+              <View className="flex-row items-center shrink">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
                   <SymbolView
                     name={getPlatformIcon('lock')}
@@ -193,20 +278,22 @@ export default function SettingsScreen() {
                     size={18}
                   />
                 </View>
-                <View className="flex-1">
+                <View className="shrink">
                   <Text className="text-base text-on-surface">PIN码</Text>
                   <Text className="text-xs text-on-surface-variant mt-0.5">启动时需要输入PIN码</Text>
                 </View>
               </View>
               <Switch
-                value={settings.pinEnabled}
+                value={pinEnabled}
                 onValueChange={handlePinToggle}
                 trackColor={{ false: '#e3e9ec', true: '#0056d2' }}
+                disabled={isLoading}
               />
             </View>
 
+            {/* Biometric */}
             <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
-              <View className="flex-row items-center">
+              <View className="flex-row items-center shrink">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
                   <SymbolView
                     name={getPlatformIcon('fingerprint')}
@@ -215,20 +302,24 @@ export default function SettingsScreen() {
                     size={18}
                   />
                 </View>
-                <View className="flex-1">
+                <View className="shrink">
                   <Text className="text-base text-on-surface">生物识别</Text>
-                  <Text className="text-xs text-on-surface-variant mt-0.5">使用Face ID或指纹解锁</Text>
+                  <Text className="text-xs text-on-surface-variant mt-0.5">
+                    {biometricAvailable ? `使用${getBiometricLabel()}解锁` : '此设备不支持生物识别'}
+                  </Text>
                 </View>
               </View>
               <Switch
-                value={settings.biometricEnabled}
-                onValueChange={(value) => updateSettings({ biometricEnabled: value })}
+                value={biometricEnabled}
+                onValueChange={handleBiometricToggle}
                 trackColor={{ false: '#e3e9ec', true: '#0056d2' }}
+                disabled={!biometricAvailable || !pinEnabled || isLoading}
               />
             </View>
 
+            {/* Clipboard Auto Clear */}
             <View className="flex-row items-center justify-between px-4 py-3.5">
-              <View className="flex-row items-center">
+              <View className="flex-row items-center shrink">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
                   <SymbolView
                     name={getPlatformIcon('clipboard')}
@@ -237,14 +328,14 @@ export default function SettingsScreen() {
                     size={18}
                   />
                 </View>
-                <View className="flex-1">
+                <View className="shrink">
                   <Text className="text-base text-on-surface">剪贴板自动清除</Text>
                   <Text className="text-xs text-on-surface-variant mt-0.5">复制后30秒自动清除</Text>
                 </View>
               </View>
               <Switch
-                value={settings.clipboardAutoClear}
-                onValueChange={(value) => updateSettings({ clipboardAutoClear: value })}
+                value={clipboardAutoClear}
+                onValueChange={handleClipboardToggle}
                 trackColor={{ false: '#e3e9ec', true: '#0056d2' }}
               />
             </View>
@@ -368,6 +459,13 @@ export default function SettingsScreen() {
       </ScrollView>
 
       {isPinSetting && renderPinSetup()}
+
+      {/* Loading overlay */}
+      {isLoading && !isPinSetting && (
+        <View className="absolute inset-0 bg-background/50 items-center justify-center">
+          <ActivityIndicator size="large" color="#0056d2" />
+        </View>
+      )}
     </View>
   );
 }
