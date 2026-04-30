@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
 import { useSettingsStore } from '@/store/settingsStore';
 import Button from '@/components/ui/Button';
+import { getPlatformIcon } from '@/utils/icons';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -142,7 +143,7 @@ export default function SettingsScreen() {
             onPress={handlePinDelete}
           >
             <SymbolView
-              name="delete.left"
+              name={getPlatformIcon('close')}
               type="hierarchical"
               tintColor="#2b3437"
               size={24}
@@ -167,7 +168,7 @@ export default function SettingsScreen() {
       <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
         <Pressable onPress={handleBack} className="p-2 mr-2">
           <SymbolView
-            name="chevron.left"
+            name={getPlatformIcon('arrowLeft')}
             type="hierarchical"
             tintColor="#2b3437"
             size={22}
@@ -185,7 +186,12 @@ export default function SettingsScreen() {
             <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
-                  <SymbolView name="lock" type="hierarchical" tintColor="#0056d2" size={18} />
+                  <SymbolView
+                    name={getPlatformIcon('lock')}
+                    type="hierarchical"
+                    tintColor="#0056d2"
+                    size={18}
+                  />
                 </View>
                 <View className="flex-1">
                   <Text className="text-base text-on-surface">PIN码</Text>
@@ -202,7 +208,12 @@ export default function SettingsScreen() {
             <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
-                  <SymbolView name="face.smiling" type="hierarchical" tintColor="#0056d2" size={18} />
+                  <SymbolView
+                    name={getPlatformIcon('fingerprint')}
+                    type="hierarchical"
+                    tintColor="#0056d2"
+                    size={18}
+                  />
                 </View>
                 <View className="flex-1">
                   <Text className="text-base text-on-surface">生物识别</Text>
@@ -219,7 +230,12 @@ export default function SettingsScreen() {
             <View className="flex-row items-center justify-between px-4 py-3.5">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
-                  <SymbolView name="clipboard" type="hierarchical" tintColor="#0056d2" size={18} />
+                  <SymbolView
+                    name={getPlatformIcon('clipboard')}
+                    type="hierarchical"
+                    tintColor="#0056d2"
+                    size={18}
+                  />
                 </View>
                 <View className="flex-1">
                   <Text className="text-base text-on-surface">剪贴板自动清除</Text>
@@ -243,7 +259,12 @@ export default function SettingsScreen() {
             <Pressable className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
-                  <SymbolView name="square.and.arrow.up" type="hierarchical" tintColor="#0056d2" size={18} />
+                  <SymbolView
+                    name={getPlatformIcon('share')}
+                    type="hierarchical"
+                    tintColor="#0056d2"
+                    size={18}
+                  />
                 </View>
                 <View className="flex-1">
                   <Text className="text-base text-on-surface">导出数据</Text>
@@ -251,7 +272,7 @@ export default function SettingsScreen() {
                 </View>
               </View>
               <SymbolView
-                name="chevron.right"
+                name={getPlatformIcon('chevronRight')}
                 type="hierarchical"
                 tintColor="#abb3b7"
                 size={18}
@@ -261,7 +282,12 @@ export default function SettingsScreen() {
             <Pressable className="flex-row items-center justify-between px-4 py-3.5">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
-                  <SymbolView name="trash" type="hierarchical" tintColor="#9f403d" size={18} />
+                  <SymbolView
+                    name={getPlatformIcon('trash')}
+                    type="hierarchical"
+                    tintColor="#9f403d"
+                    size={18}
+                  />
                 </View>
                 <View className="flex-1">
                   <Text className="text-base text-on-surface">清空所有数据</Text>
@@ -269,7 +295,7 @@ export default function SettingsScreen() {
                 </View>
               </View>
               <SymbolView
-                name="chevron.right"
+                name={getPlatformIcon('chevronRight')}
                 type="hierarchical"
                 tintColor="#abb3b7"
                 size={18}
@@ -286,7 +312,12 @@ export default function SettingsScreen() {
             <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
-                  <SymbolView name="info" type="hierarchical" tintColor="#0056d2" size={18} />
+                  <SymbolView
+                    name={getPlatformIcon('info')}
+                    type="hierarchical"
+                    tintColor="#0056d2"
+                    size={18}
+                  />
                 </View>
                 <Text className="text-base text-on-surface">版本</Text>
               </View>
@@ -296,12 +327,17 @@ export default function SettingsScreen() {
             <Pressable className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
-                  <SymbolView name="hand.raised" type="hierarchical" tintColor="#0056d2" size={18} />
+                  <SymbolView
+                    name={getPlatformIcon('shield')}
+                    type="hierarchical"
+                    tintColor="#0056d2"
+                    size={18}
+                  />
                 </View>
                 <Text className="text-base text-on-surface">隐私政策</Text>
               </View>
               <SymbolView
-                name="chevron.right"
+                name={getPlatformIcon('chevronRight')}
                 type="hierarchical"
                 tintColor="#abb3b7"
                 size={18}
@@ -311,12 +347,17 @@ export default function SettingsScreen() {
             <Pressable className="flex-row items-center justify-between px-4 py-3.5">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
-                  <SymbolView name="doc.text" type="hierarchical" tintColor="#0056d2" size={18} />
+                  <SymbolView
+                    name={getPlatformIcon('document')}
+                    type="hierarchical"
+                    tintColor="#0056d2"
+                    size={18}
+                  />
                 </View>
                 <Text className="text-base text-on-surface">使用条款</Text>
               </View>
               <SymbolView
-                name="chevron.right"
+                name={getPlatformIcon('chevronRight')}
                 type="hierarchical"
                 tintColor="#abb3b7"
                 size={18}

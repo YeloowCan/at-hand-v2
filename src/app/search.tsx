@@ -8,6 +8,7 @@ import { useDocumentStore } from '@/store/documentStore';
 import EmptyState from '@/components/ui/EmptyState';
 import DocumentCard from '@/components/document/DocumentCard';
 import type { Document } from '@/features/document/types';
+import { getPlatformIcon } from '@/utils/icons';
 
 export default function SearchScreen() {
   const router = useRouter();
@@ -52,7 +53,7 @@ export default function SearchScreen() {
     if (query.trim()) {
       return (
         <EmptyState
-          icon="magnifyingglass"
+          icon="search"
           title="未找到结果"
           description={`没有找到包含"${query}"的文档`}
         />
@@ -60,7 +61,7 @@ export default function SearchScreen() {
     }
     return (
       <EmptyState
-        icon="magnifyingglass"
+        icon="search"
         title="搜索文档"
         description="输入关键词搜索标题或内容"
       />
@@ -73,7 +74,7 @@ export default function SearchScreen() {
       <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
         <Pressable onPress={handleBack} className="p-2 mr-2">
           <SymbolView
-            name="chevron.left"
+            name={getPlatformIcon('arrowLeft')}
             type="hierarchical"
             tintColor="#2b3437"
             size={22}
@@ -81,7 +82,7 @@ export default function SearchScreen() {
         </Pressable>
         <View className="flex-1 flex-row items-center bg-surface-container-low rounded px-3">
           <SymbolView
-            name="magnifyingglass"
+            name={getPlatformIcon('search')}
             type="hierarchical"
             tintColor="#586064"
             size={18}
@@ -98,7 +99,7 @@ export default function SearchScreen() {
           {query.length > 0 && (
             <Pressable onPress={handleClearQuery} className="p-1">
               <SymbolView
-                name="xmark.circle.fill"
+                name={getPlatformIcon('close')}
                 type="hierarchical"
                 tintColor="#abb3b7"
                 size={18}
@@ -135,7 +136,7 @@ export default function SearchScreen() {
                   hitSlop={8}
                 >
                   <SymbolView
-                    name="xmark"
+                    name={getPlatformIcon('close')}
                     type="hierarchical"
                     tintColor="#abb3b7"
                     size={16}
@@ -159,7 +160,7 @@ export default function SearchScreen() {
       ) : (
         <View className="flex-1 justify-center items-center p-8">
           <EmptyState
-            icon="doc.text"
+            icon="document"
             title="开始搜索"
             description="输入文档标题或内容中的关键词"
           />

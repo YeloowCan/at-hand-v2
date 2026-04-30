@@ -7,6 +7,7 @@ import { useDocumentStore } from '@/store/documentStore';
 import EmptyState from '@/components/ui/EmptyState';
 import DocumentCard from '@/components/document/DocumentCard';
 import type { Document } from '@/features/document/types';
+import { getPlatformIcon } from '@/utils/icons';
 
 export default function TrashScreen() {
   const router = useRouter();
@@ -101,7 +102,7 @@ export default function TrashScreen() {
       <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
         <Pressable onPress={handleBack} className="p-2 mr-2">
           <SymbolView
-            name="chevron.left"
+            name={getPlatformIcon('arrowLeft')}
             type="hierarchical"
             tintColor="#2b3437"
             size={22}
@@ -119,7 +120,7 @@ export default function TrashScreen() {
       {deletedDocuments.length > 0 && (
         <View className="bg-surface-container-lowest mx-4 mt-4 rounded-xl p-3 flex-row items-center">
           <SymbolView
-            name="info.circle"
+            name={getPlatformIcon('info')}
             type="hierarchical"
             tintColor="#586064"
             size={18}

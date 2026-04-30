@@ -15,15 +15,16 @@ import { useDocumentStore } from '@/store/documentStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import Button from '@/components/ui/Button';
 import type { DocumentCategory } from '@/features/document/types';
+import { getPlatformIcon, categoryIcons } from '@/utils/icons';
 
-const CATEGORY_MAP: Record<DocumentCategory, { label: string; icon: string }> = {
-  ID_CARD: { label: '身份证', icon: 'person.badge.key.fill' },
-  BANK_CARD: { label: '银行卡', icon: 'creditcard.fill' },
-  SOCIAL_SECURITY: { label: '社保卡', icon: 'cross.case.fill' },
-  DRIVER_LICENSE: { label: '驾驶证', icon: 'car.fill' },
-  CONTRACT: { label: '合同', icon: 'doc.text.fill' },
-  ADDRESS: { label: '地址', icon: 'house.fill' },
-  OTHER: { label: '其他', icon: 'key.fill' },
+const CATEGORY_LABELS: Record<DocumentCategory, string> = {
+  ID_CARD: '身份证',
+  BANK_CARD: '银行卡',
+  SOCIAL_SECURITY: '社保卡',
+  DRIVER_LICENSE: '驾驶证',
+  CONTRACT: '合同',
+  ADDRESS: '地址',
+  OTHER: '其他',
 };
 
 export default function DocumentDetailScreen() {
@@ -45,6 +46,7 @@ export default function DocumentDetailScreen() {
     if (document) {
       markAsUsed(document.id);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [document?.id]);
 
   const handleBack = useCallback(() => {
@@ -81,7 +83,7 @@ export default function DocumentDetailScreen() {
       await Share.share({
         message: `${document.title}\n\n${document.content}`,
       });
-    } catch (error) {
+    } catch {
       // User cancelled or error
     }
   }, [document]);
@@ -112,7 +114,7 @@ export default function DocumentDetailScreen() {
         <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
           <Pressable onPress={handleBack} className="p-2 mr-2">
             <SymbolView
-              name="chevron.left"
+              name={getPlatformIcon('chevronLeft')}
               type="hierarchical"
               tintColor="#2b3437"
               size={22}
@@ -126,7 +128,9 @@ export default function DocumentDetailScreen() {
     );
   }
 
-  const categoryInfo = CATEGORY_MAP[document.category];
+  const categoryLabel = CATEGORY_LABELS[document.category];
+  const iconKey = categoryIcons[document.category] || 'key';
+  const categoryName = getPlatformIcon(iconKey);
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -143,7 +147,7 @@ export default function DocumentDetailScreen() {
       <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
         <Pressable onPress={handleBack} className="p-2 mr-2">
           <SymbolView
-            name="chevron.left"
+            name={getPlatformIcon('chevronLeft')}
             type="hierarchical"
             tintColor="#2b3437"
             size={22}
@@ -165,7 +169,7 @@ export default function DocumentDetailScreen() {
         <View className="bg-primary-container rounded-xl p-3 mb-4 flex-row items-center">
           <View className="w-8 h-8 bg-primary rounded-full items-center justify-center mr-3">
             <SymbolView
-              name="lock"
+              name={getPlatformIcon('lock')}
               type="hierarchical"
               tintColor="#f8f7ff"
               size={16}
@@ -178,13 +182,13 @@ export default function DocumentDetailScreen() {
         <View className="mb-4 flex-row items-center gap-2">
           <View className="w-6 h-6 bg-surface-container-high rounded items-center justify-center">
             <SymbolView
-              name={categoryInfo.icon as any}
+              name={categoryName}
               type="hierarchical"
               tintColor="#0056d2"
               size={14}
             />
           </View>
-          <Text className="text-sm text-on-surface-variant">{categoryInfo.label}</Text>
+          <Text className="text-sm text-on-surface-variant">{categoryLabel}</Text>
         </View>
 
         {/* Content Card */}
@@ -209,20 +213,35 @@ export default function DocumentDetailScreen() {
         {/* Metadata */}
         <View className="bg-surface-container-low rounded-xl p-4">
           <View className="flex-row items-center gap-2 mb-2">
-            <SymbolView name="calendar.badge.plus" type="hierarchical" tintColor="#586064" size={16} />
+            <SymbolView
+              name={getPlatformIcon('calendarAdd')}
+              type="hierarchical"
+              tintColor="#586064"
+              size={16}
+            />
             <Text className="text-sm text-on-surface-variant">
               创建：{new Date(document.createdAt).toLocaleDateString()}
             </Text>
           </View>
           <View className="flex-row items-center gap-2 mb-2">
-            <SymbolView name="arrow.trianglehead.clockwise" type="hierarchical" tintColor="#586064" size={16} />
+            <SymbolView
+              name={getPlatformIcon('refresh')}
+              type="hierarchical"
+              tintColor="#586064"
+              size={16}
+            />
             <Text className="text-sm text-on-surface-variant">
               更新：{new Date(document.updatedAt).toLocaleDateString()}
             </Text>
           </View>
           {document.lastUsedAt && (
             <View className="flex-row items-center gap-2">
-              <SymbolView name="clock.arrow.circlepath" type="hierarchical" tintColor="#586064" size={16} />
+              <SymbolView
+                name={getPlatformIcon('lastUsed')}
+                type="hierarchical"
+                tintColor="#586064"
+                size={16}
+              />
               <Text className="text-sm text-on-surface-variant">
                 使用：{new Date(document.lastUsedAt).toLocaleDateString()}
               </Text>

@@ -1,10 +1,9 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
-  FlatList,
   RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -15,12 +14,13 @@ import { useUIStore } from '@/store/uiStore';
 import DocumentCard from '@/components/document/DocumentCard';
 import EmptyState from '@/components/ui/EmptyState';
 import type { Document, DocumentCategory } from '@/features/document/types';
+import { getPlatformIcon, type IconName } from '@/utils/icons';
 
-const CATEGORIES: { value: DocumentCategory; label: string; icon: string; count?: number }[] = [
-  { value: 'ID_CARD', label: '证件', icon: 'person.badge.key.fill', count: 0 },
-  { value: 'BANK_CARD', label: '银行卡', icon: 'creditcard.fill', count: 0 },
-  { value: 'CONTRACT', label: '个人文档', icon: 'doc.text.fill', count: 0 },
-  { value: 'OTHER', label: '密码', icon: 'key.fill', count: 0 },
+const CATEGORIES: { value: DocumentCategory; label: string; iconKey: IconName; count?: number }[] = [
+  { value: 'ID_CARD', label: '证件', iconKey: 'personBadgeKey', count: 0 },
+  { value: 'BANK_CARD', label: '银行卡', iconKey: 'creditCard', count: 0 },
+  { value: 'CONTRACT', label: '个人文档', iconKey: 'document', count: 0 },
+  { value: 'OTHER', label: '密码', iconKey: 'key', count: 0 },
 ];
 
 export default function HomeScreen() {
@@ -94,7 +94,7 @@ export default function HomeScreen() {
         >
           <View className="flex-row items-center gap-3">
             <SymbolView
-              name="lock.shield"
+              name={getPlatformIcon('lockShield')}
               type="hierarchical"
               tintColor="#0056d2"
               size={24}
@@ -107,7 +107,7 @@ export default function HomeScreen() {
               className="w-10 h-10 rounded-full items-center justify-center"
             >
               <SymbolView
-                name="magnifyingglass"
+                name={getPlatformIcon('search')}
                 type="hierarchical"
                 tintColor="#586064"
                 size={22}
@@ -124,7 +124,7 @@ export default function HomeScreen() {
           <View className="flex-row items-center">
             <View className="w-10 h-10 bg-primary rounded-full items-center justify-center mr-3">
               <SymbolView
-                name="checkmark.shield.fill"
+                name={getPlatformIcon('checkmarkShield')}
                 type="hierarchical"
                 tintColor="#f8f7ff"
                 size={20}
@@ -139,7 +139,7 @@ export default function HomeScreen() {
               </Text>
             </View>
             <SymbolView
-              name="chevron.right"
+              name={getPlatformIcon('chevronRight')}
               type="hierarchical"
               tintColor="#abb3b7"
               size={20}
@@ -152,7 +152,7 @@ export default function HomeScreen() {
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center gap-2">
               <SymbolView
-                name="square.grid.2x2"
+                name={getPlatformIcon('grid')}
                 type="hierarchical"
                 tintColor="#586064"
                 size={18}
@@ -161,7 +161,7 @@ export default function HomeScreen() {
             </View>
             <Pressable className="flex-row items-center gap-1">
               <SymbolView
-                name="slider.horizontal.3"
+                name={getPlatformIcon('filter')}
                 type="hierarchical"
                 tintColor="#0056d2"
                 size={14}
@@ -196,7 +196,7 @@ export default function HomeScreen() {
                   }`}
                 >
                   <SymbolView
-                    name={cat.icon as any}
+                    name={getPlatformIcon(cat.iconKey)}
                     type="hierarchical"
                     tintColor={selectedCategory === cat.value ? '#f8f7ff' : '#0056d2'}
                     size={24}
@@ -275,7 +275,7 @@ export default function HomeScreen() {
             }}
           >
             <SymbolView
-              name="plus"
+              name={getPlatformIcon('plus')}
               type="hierarchical"
               tintColor="#f8f7ff"
               size={28}
@@ -284,11 +284,21 @@ export default function HomeScreen() {
 
           {/* Nav items */}
           <Pressable className="flex-col items-center gap-1">
-            <SymbolView name="house.fill" type="hierarchical" tintColor="#0056d2" size={22} />
+            <SymbolView
+              name={getPlatformIcon('house')}
+              type="hierarchical"
+              tintColor="#0056d2"
+              size={22}
+            />
             <Text className="text-xs text-primary">首页</Text>
           </Pressable>
           <Pressable className="flex-col items-center gap-1">
-            <SymbolView name="square.grid.2x2" type="hierarchical" tintColor="#586064" size={22} />
+            <SymbolView
+              name={getPlatformIcon('grid')}
+              type="hierarchical"
+              tintColor="#586064"
+              size={22}
+            />
             <Text className="text-xs text-on-surface-variant">分类</Text>
           </Pressable>
           <View className="w-14" />
@@ -296,14 +306,24 @@ export default function HomeScreen() {
             className="flex-col items-center gap-1"
             onPress={() => router.push('/search')}
           >
-            <SymbolView name="doc.text.fill" type="hierarchical" tintColor="#586064" size={22} />
+            <SymbolView
+              name={getPlatformIcon('document')}
+              type="hierarchical"
+              tintColor="#586064"
+              size={22}
+            />
             <Text className="text-xs text-on-surface-variant">文档</Text>
           </Pressable>
           <Pressable
             className="flex-col items-center gap-1"
             onPress={() => router.push('/settings')}
           >
-            <SymbolView name="gear" type="hierarchical" tintColor="#586064" size={22} />
+            <SymbolView
+              name={getPlatformIcon('gear')}
+              type="hierarchical"
+              tintColor="#586064"
+              size={22}
+            />
             <Text className="text-xs text-on-surface-variant">设置</Text>
           </Pressable>
         </View>

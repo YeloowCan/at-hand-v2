@@ -1,15 +1,16 @@
 import { Pressable, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import type { Document, DocumentCategory } from '@/features/document/types';
+import { getPlatformIcon, categoryIcons } from '@/utils/icons';
 
-const CATEGORY_MAP: Record<DocumentCategory, { label: string; icon: string }> = {
-  ID_CARD: { label: '身份证', icon: 'person.badge.key.fill' },
-  BANK_CARD: { label: '银行卡', icon: 'creditcard.fill' },
-  SOCIAL_SECURITY: { label: '社保卡', icon: 'cross.case.fill' },
-  DRIVER_LICENSE: { label: '驾驶证', icon: 'car.fill' },
-  CONTRACT: { label: '合同', icon: 'doc.text.fill' },
-  ADDRESS: { label: '地址', icon: 'house.fill' },
-  OTHER: { label: '其他', icon: 'key.fill' },
+const CATEGORY_LABELS: Record<DocumentCategory, string> = {
+  ID_CARD: '身份证',
+  BANK_CARD: '银行卡',
+  SOCIAL_SECURITY: '社保卡',
+  DRIVER_LICENSE: '驾驶证',
+  CONTRACT: '合同',
+  ADDRESS: '地址',
+  OTHER: '其他',
 };
 
 interface DocumentCardProps {
@@ -23,7 +24,9 @@ export default function DocumentCard({
   onPress,
   onLongPress,
 }: DocumentCardProps) {
-  const categoryInfo = CATEGORY_MAP[document.category];
+  const categoryLabel = CATEGORY_LABELS[document.category];
+  const iconKey = categoryIcons[document.category] || 'key';
+  const iconName = getPlatformIcon(iconKey);
 
   const formatDate = (timestamp: number) => {
     const date = new Date(timestamp);
@@ -56,14 +59,14 @@ export default function DocumentCard({
             <View className="flex-row items-center gap-1.5">
               <View className="w-6 h-6 bg-surface-container-high rounded items-center justify-center">
                 <SymbolView
-                  name={categoryInfo.icon as any}
+                  name={iconName}
                   type="hierarchical"
                   tintColor="#0056d2"
                   size={14}
                 />
               </View>
               <Text className="text-xs text-on-surface-variant">
-                {categoryInfo.label}
+                {categoryLabel}
               </Text>
             </View>
             <Text className="text-xs text-on-surface-variant/60">

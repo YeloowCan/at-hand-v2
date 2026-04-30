@@ -1,16 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import type { DocumentCategory } from '@/features/document/types';
-
-const CATEGORY_ICONS: Record<DocumentCategory, string> = {
-  ID_CARD: 'person.badge.key.fill',
-  BANK_CARD: 'creditcard.fill',
-  SOCIAL_SECURITY: 'cross.case.fill',
-  DRIVER_LICENSE: 'car.fill',
-  CONTRACT: 'doc.text.fill',
-  ADDRESS: 'house.fill',
-  OTHER: 'key.fill',
-};
+import { getPlatformIcon, categoryIcons } from '@/utils/icons';
 
 interface CategoryChipProps {
   category: DocumentCategory;
@@ -27,7 +18,8 @@ export default function CategoryChip({
   selected,
   onPress,
 }: CategoryChipProps) {
-  const symbolIcon = icon || CATEGORY_ICONS[category];
+  const iconKey = categoryIcons[category] || 'key';
+  const symbolIcon = icon || getPlatformIcon(iconKey);
 
   return (
     <Pressable
@@ -51,7 +43,7 @@ export default function CategoryChip({
         }`}
       >
         <SymbolView
-          name={symbolIcon as any}
+          name={symbolIcon}
           type="hierarchical"
           tintColor={selected ? '#f8f7ff' : '#0056d2'}
           size={14}

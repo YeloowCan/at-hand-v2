@@ -16,15 +16,16 @@ import { useDocumentStore } from '@/store/documentStore';
 import Button from '@/components/ui/Button';
 import CategoryChip from '@/components/ui/CategoryChip';
 import type { DocumentCategory } from '@/features/document/types';
+import { getPlatformIcon } from '@/utils/icons';
 
-const CATEGORIES: { value: DocumentCategory; label: string; icon: string }[] = [
-  { value: 'ID_CARD', label: '身份证', icon: 'person.badge.key.fill' },
-  { value: 'BANK_CARD', label: '银行卡', icon: 'creditcard.fill' },
-  { value: 'SOCIAL_SECURITY', label: '社保卡', icon: 'cross.case.fill' },
-  { value: 'DRIVER_LICENSE', label: '驾驶证', icon: 'car.fill' },
-  { value: 'CONTRACT', label: '合同', icon: 'doc.text.fill' },
-  { value: 'ADDRESS', label: '地址', icon: 'house.fill' },
-  { value: 'OTHER', label: '其他', icon: 'key.fill' },
+const CATEGORIES: { value: DocumentCategory; label: string }[] = [
+  { value: 'ID_CARD', label: '身份证' },
+  { value: 'BANK_CARD', label: '银行卡' },
+  { value: 'SOCIAL_SECURITY', label: '社保卡' },
+  { value: 'DRIVER_LICENSE', label: '驾驶证' },
+  { value: 'CONTRACT', label: '合同' },
+  { value: 'ADDRESS', label: '地址' },
+  { value: 'OTHER', label: '其他' },
 ];
 
 export default function NewDocumentScreen() {
@@ -88,7 +89,7 @@ export default function NewDocumentScreen() {
       });
 
       router.replace({ pathname: '/document/[id]', params: { id: newDoc.id } });
-    } catch (error) {
+    } catch {
       Alert.alert('错误', '保存失败，请重试');
     } finally {
       setIsSaving(false);
@@ -106,7 +107,7 @@ export default function NewDocumentScreen() {
       >
         <Pressable onPress={handleBack} className="p-2 mr-2">
           <SymbolView
-            name="chevron.left"
+            name={getPlatformIcon('chevronLeft')}
             type="hierarchical"
             tintColor="#2b3437"
             size={22}
@@ -132,7 +133,7 @@ export default function NewDocumentScreen() {
         {/* Security Note */}
         <View className="bg-primary-container rounded-xl p-3 mb-6 flex-row items-center">
           <SymbolView
-            name="shield"
+            name={getPlatformIcon('shield')}
             type="hierarchical"
             tintColor="#0056d2"
             size={18}
@@ -155,7 +156,6 @@ export default function NewDocumentScreen() {
                 key={cat.value}
                 category={cat.value}
                 label={cat.label}
-                icon={cat.icon}
                 selected={category === cat.value}
                 onPress={() => setCategory(cat.value)}
               />
@@ -230,7 +230,7 @@ export default function NewDocumentScreen() {
                     hitSlop={8}
                   >
                     <SymbolView
-                      name="xmark"
+                      name={getPlatformIcon('close')}
                       type="hierarchical"
                       tintColor="#0056d2"
                       size={14}
