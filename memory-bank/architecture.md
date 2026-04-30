@@ -30,13 +30,15 @@ src/
 │   └── migrations.ts      # 数据库迁移管理
 ├── features/               # 业务模块
 │   └── document/
-│       └── types.ts        # Document 数据模型
+│       ├── types.ts        # Document 数据模型
+│       └── documentRepository.ts  # 文档 Repository（SQLite + 加密）
 ├── store/                  # Zustand 状态库
 │   ├── documentStore.ts    # 文档状态 (CRUD、搜索、软删除)
 │   ├── settingsStore.ts   # 设置状态 (PIN、生物识别、剪贴板)
 │   └── uiStore.ts          # UI 状态 (搜索历史、分类筛选)
 └── utils/                  # 工具函数
-    └── crypto.ts           # 加密/密钥管理
+    ├── crypto.ts           # 密钥生成/存储（expo-crypto + expo-secure-store）
+    └── encryption.ts       # AES-256-CBC 加密/解密（crypto-js）
 ```
 
 ---
@@ -202,10 +204,54 @@ interface Document {
 
 ---
 
+## src/features/document/documentRepository.ts
+
+文档业务数据层，直接操作 SQLite 数据库，替代内存存储。
+
+```typescript
+// 初始化（应用启动时调用）
+initDocumentRepository(): Promise<void>
+
+// CRUD
+createDocument(input: CreateDocumentInput): Promise<Document>
+getDocument(id: string): Promise<Document | null>
+updateDocument(id: string, updates: UpdateDocumentInput): Promise<void>
+softDeleteDocument(id: string): Promise<void>
+restoreDocument(id: string): Promise<void>
+permanentDeleteDocument(id: string): Promise<void>
+
+// 查询
+listDocuments(category?: DocumentCategory): Promise<Document[]>
+listDeletedDocuments(): Promise<Document[]>
+searchDocuments(query: string): Promise<Document[]>
+
+// 使用追踪
+markAsUsed(id: string): Promise<void>
+
+// 工具
+documentExists(id: string): Promise<boolean>
+getDocumentCount(): Promise<number>
+```
+
+**加密策略：**
+- `title`、`content` 字段在写入前通过 `encrypt()` 加密，读取后通过 `decrypt()` 解密
+- `category`、`tags`、`attachments`、timestamps 以明文/JSON 存储
+- 主密钥通过 `getOrCreateMasterKey()` 从 `expo-secure-store` 获取
+
+**搜索策略：**
+- 因敏感字段加密存储，无法在 SQL 中使用 `LIKE`
+- 搜索时先 `listDocuments()` 解密全部文档，再在内存中过滤
+- 未来如需优化搜索性能，可考虑建立加密索引或分词表
+
+**初始化要求：**
+- 必须先调用 `initDocumentRepository()`（加载主密钥），否则所有操作抛出异常
+
+---
+
 ## src/utils/ 目录（工具函数）
 
 ### utils/crypto.ts
-加密与密钥管理工具模块。
+加密与密钥管理工具模块（底层原语层）。
 
 ```typescript
 // 生成随机 256-bit 加密密钥
@@ -233,6 +279,33 @@ generateSalt(): Promise<string>
 
 ---
 
+### utils/encryption.ts
+AES-256-CBC 加密/解密核心模块（业务加密层）。
+
+```typescript
+// 主密钥管理（自动读写 SecureStore）
+getOrCreateMasterKey(): Promise<string>
+deleteMasterKey(): Promise<void>
+
+// 加解密
+encrypt(plaintext: string, key: string): string
+decrypt(ciphertext: string, key: string): string
+
+// 工具
+isEncrypted(text: string): boolean
+```
+
+**依赖：** `crypto-js`（AES 实现）
+
+**设计要点：**
+- 使用 AES-256-CBC 模式，PKCS7 填充
+- 每次加密生成独立随机 IV（16 字节），确保同一明文每次加密结果不同
+- 密文格式：`base64(iv):base64(ciphertext)`
+- 主密钥存储于 `expo-secure-store`，keyId 为 `master_encryption_key`
+- 解密时若密钥错误或数据损坏，抛出异常（非静默失败）
+
+---
+
 ## src/store/ 目录
 
 ### documentStore.ts
@@ -257,7 +330,7 @@ interface DocumentState {
 - 搜索支持标题、内容、标签模糊匹配
 - 列表按 `lastUsedAt` 降序排序
 
-**注意**：当前为内存存储，重启应用数据丢失。
+**注意**：当前 Store 仍为内存缓存，真实数据源已迁移至 `documentRepository`（SQLite + 加密）。未来 UI 层应逐步从直接调用 Store 改为调用 Repository。
 
 ### settingsStore.ts
 设置状态管理。
@@ -351,11 +424,30 @@ getPendingMigrationCount(currentVersion: number): number
 
 ## 数据流
 
+### 当前架构（Repository + SQLite 持久化）
+
 ```
-用户操作 → Component → Store → 内存 (未来: SQLite)
-                ↑
-                └────────────── Zustand ←────────────┘
+用户操作 → Component → Repository → SQLite (加密存储)
+                ↑                          │
+                └──────── Zustand ←────────┘
+                            (UI 状态、内存缓存)
 ```
+
+**流程说明：**
+1. 用户操作触发 Component 调用 Repository 函数（如 `createDocument()`）
+2. Repository 加密敏感字段后写入 SQLite
+3. 如需更新 UI，Component 通过 Zustand Store 同步状态
+4. Zustand Store 当前仍保留内存缓存角色，真实数据源已切换为 SQLite
+
+**初始化顺序（应用启动时）：**
+```
+initDatabase() → runMigrations() → initDocumentRepository() → 应用就绪
+```
+
+**安全边界：**
+- 明文数据仅在内存中存在（Component、Repository 运行时）
+- 落盘数据：title/content 为 AES-256-CBC 密文，其他字段明文
+- 密钥：主密钥存储于 expo-secure-store（系统级安全存储）
 
 ---
 
@@ -372,9 +464,11 @@ getPendingMigrationCount(currentVersion: number): number
 
 ## 待实现
 
-- expo-sqlite 数据库持久化（**已配置初始化，Store 尚未集成**）
-- AES-256 加密模块
-- expo-secure-store 密钥存储（✅ 已完成工具层，待业务层调用）
-- expo-local-authentication 生物识别
-- expo-clipboard 剪贴板自动清除
-- expo-image-picker 附件功能
+- [x] expo-sqlite 数据库持久化（✅ 已通过 documentRepository 集成）
+- [x] AES-256 加密模块（✅ `src/utils/encryption.ts`）
+- [x] expo-secure-store 密钥存储（✅ 工具层 + 业务层均已完成）
+- [ ] Store 层迁移：将 `documentStore` 从内存存储切换为调用 `documentRepository`
+- [ ] 应用启动时调用 `initDatabase()` 和 `initDocumentRepository()`
+- [ ] expo-local-authentication 生物识别
+- [ ] expo-clipboard 剪贴板自动清除
+- [ ] expo-image-picker 附件功能

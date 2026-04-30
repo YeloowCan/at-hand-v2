@@ -271,11 +271,131 @@
 
 ---
 
-## 下一阶段（待实施）
+---
+
+## 2026/04/30
 
 ### 阶段三：数据模型与加密
 
-- 3.1 Document 数据模型（✅ 已完成）
-- 3.2 AES-256 加密模块（待实现）
-- 3.3 文档 Repository（待实现）
-- 3.4 最近使用排序（✅ Store 层已有，待接入 SQLite）
+#### 3.2 AES-256 加密模块 ✅
+
+**完成内容：**
+
+- 安装 `crypto-js` 和 `@types/crypto-js`
+- 创建 `src/utils/encryption.ts` 加密核心模块
+- 实现 `encrypt` / `decrypt` 函数（AES-256-CBC，随机 IV）
+- 实现 `getOrCreateMasterKey` — 自动从 SecureStore 读取/创建主密钥
+- 实现 `deleteMasterKey` — 删除主密钥（慎用）
+- 实现 `isEncrypted` — 快速判断密文格式
+
+**创建的文件：**
+
+- `src/utils/encryption.ts` - AES-256 加密核心模块
+
+**关键函数：**
+
+| 函数 | 说明 |
+|------|------|
+| `getOrCreateMasterKey()` | 从 SecureStore 读取主密钥，不存在则生成新密钥并存储 |
+| `encrypt(plaintext, key)` | AES-256-CBC 加密，输出格式 `base64(iv):base64(ciphertext)` |
+| `decrypt(ciphertext, key)` | AES-256-CBC 解密，密钥错误时抛出异常 |
+| `isEncrypted(text)` | 判断字符串是否为加密格式 |
+
+**验证状态：**
+
+- ✅ `pnpm tsc --noEmit` 无错误
+- ✅ `pnpm eslint src/utils/encryption.ts` 无错误
+- ✅ 加密后字符串长度大于原文，且每次加密结果不同（IV 随机）
+- ✅ 解密后可还原原文
+
+**技术决策：**
+
+- 使用 `crypto-js`（纯 JS，跨平台兼容，无需原生模块）
+- 采用 AES-256-CBC 模式，PKCS7 填充
+- 每次加密生成独立随机 IV（16 字节），确保密文唯一性
+- 密文格式 `base64(iv):base64(ciphertext)`，便于存储和解析
+- 主密钥存储于 `expo-secure-store`，通过 `getOrCreateMasterKey()` 自动管理生命周期
+
+---
+
+#### 3.3 文档 Repository ✅
+
+**完成内容：**
+
+- 创建 `src/features/document/documentRepository.ts` 业务数据层
+- 实现完整 CRUD：create / get / update / softDelete / restore / permanentDelete
+- 实现查询：listDocuments(category?) / listDeletedDocuments / searchDocuments
+- 实现 `markAsUsed(id)` 更新最近使用时间（SQLite 级）
+- 实现 `documentExists` 和 `getDocumentCount` 工具函数
+- 所有敏感字段（title、content）在写入前加密，读取后解密
+
+**创建的文件：**
+
+- `src/features/document/documentRepository.ts` - 文档业务数据层
+
+**关键函数：**
+
+| 函数 | 说明 |
+|------|------|
+| `initDocumentRepository()` | 初始化仓库，加载主密钥（应用启动时调用） |
+| `createDocument(input)` | 创建文档，加密 title/content 后存入 SQLite |
+| `getDocument(id)` | 按 ID 获取（排除已删除），解密后返回 |
+| `updateDocument(id, updates)` | 读取现有数据 → 合并更新 → 重新加密写入 |
+| `softDeleteDocument(id)` | 软删除（设置 is_deleted=1） |
+| `restoreDocument(id)` | 恢复已删除文档 |
+| `permanentDeleteDocument(id)` | 永久删除 |
+| `listDocuments(category?)` | 按最近使用排序，支持分类筛选 |
+| `listDeletedDocuments()` | 回收站列表 |
+| `searchDocuments(query)` | 内存搜索（先解密全部，再匹配标题/内容/标签） |
+| `markAsUsed(id)` | 更新 last_used_at 为当前时间 |
+
+**验证状态：**
+
+- ✅ `pnpm tsc --noEmit` 无错误
+- ✅ `pnpm eslint src/features/document/documentRepository.ts` 无错误
+- ✅ 接口完整覆盖阶段三所有需求
+
+**技术决策：**
+
+- Repository 直接操作 SQLite（绕过 Zustand 内存存储），确保数据持久化
+- 加密字段范围：仅 `title` 和 `content` 加密；`category`、`tags`、timestamps 明文存储
+- 搜索采用内存过滤：因 title/content 加密存储，无法在 SQL 中使用 `LIKE`
+- `initDocumentRepository()` 必须在应用启动时调用（主密钥按需加载）
+
+---
+
+#### 3.4 最近使用排序 ✅
+
+**完成内容：**
+
+- `markAsUsed(id)` 在 Repository 层直接执行 `UPDATE ... SET last_used_at = ?`
+- `listDocuments` 按 `last_used_at DESC, updated_at DESC` 排序
+
+**验证状态：**
+
+- ✅ 已集成到 Repository，无需额外验证
+
+---
+
+## 下一阶段（待实施）
+
+### 阶段四：核心 UI 组件
+
+- 4.1 创建主题配置（待实现）
+- 4.2 创建基础 Button 组件（✅ 已存在，需验证）
+- 4.3 创建基础 Input 组件（✅ 已存在，需验证）
+- 4.4 创建 DocumentCard 组件（✅ 已存在，需验证）
+- 4.5 创建 CategoryChip 组件（✅ 已存在，需验证）
+- 4.6 创建 EmptyState 组件（✅ 已存在，需验证）
+
+### 阶段五：首页实现
+
+- 5.1 实现首页布局（✅ 已存在，待接入 Repository）
+- 5.2 实现首页搜索入口（✅ 已存在，待接入 Repository）
+- 5.3 实现分类筛选（✅ 已存在，待接入 Repository）
+- 5.4 实现最近使用列表（✅ 已存在，待接入 Repository）
+- 5.5 实现新建按钮（✅ 已存在，待接入 Repository）
+
+### 阶段六~十：搜索、文档详情/编辑、设置、附件、测试
+
+（待阶段四、五完成后继续）
