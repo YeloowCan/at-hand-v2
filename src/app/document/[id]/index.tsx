@@ -14,19 +14,10 @@ import { SymbolView } from 'expo-symbols';
 import * as Clipboard from 'expo-clipboard';
 import { useDocumentStore } from '@/store/documentStore';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useCategoryStore } from '@/store/categoryStore';
 import Button from '@/components/ui/Button';
-import type { Document, DocumentCategory } from '@/features/document/types';
-import { getPlatformIcon, categoryIcons } from '@/utils/icons';
-
-const CATEGORY_LABELS: Record<DocumentCategory, string> = {
-  ID_CARD: '身份证',
-  BANK_CARD: '银行卡',
-  SOCIAL_SECURITY: '社保卡',
-  DRIVER_LICENSE: '驾驶证',
-  CONTRACT: '合同',
-  ADDRESS: '地址',
-  OTHER: '其他',
-};
+import type { Document } from '@/features/document/types';
+import { getPlatformIcon } from '@/utils/icons';
 
 export default function DocumentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,6 +33,7 @@ export default function DocumentDetailScreen() {
   const softDeleteDocument = useDocumentStore((state) => state.softDeleteDocument);
   const markAsUsed = useDocumentStore((state) => state.markAsUsed);
   const settings = useSettingsStore((state) => state.settings);
+  const getCategoryById = useCategoryStore((state) => state.getCategoryById);
 
   // Load document on mount
   useEffect(() => {
@@ -166,8 +158,9 @@ export default function DocumentDetailScreen() {
     );
   }
 
-  const categoryLabel = CATEGORY_LABELS[document.category];
-  const iconKey = categoryIcons[document.category] || 'key';
+  const category = getCategoryById(document.category);
+  const categoryLabel = category?.label || '其他';
+  const iconKey = category?.iconKey || 'key';
   const categoryName = getPlatformIcon(iconKey);
 
   return (

@@ -1,12 +1,11 @@
 import { Pressable, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
-import type { DocumentCategory } from '@/features/document/types';
-import { getPlatformIcon, categoryIcons } from '@/utils/icons';
+import { getPlatformIcon, categoryIcons, type IconName } from '@/utils/icons';
 
 interface CategoryChipProps {
-  category: DocumentCategory;
+  category: string; // 分类ID
   label: string;
-  icon?: string;
+  icon?: IconName; // 可选图标（用于自定义分类）
   selected: boolean;
   onPress?: () => void;
 }
@@ -18,8 +17,9 @@ export default function CategoryChip({
   selected,
   onPress,
 }: CategoryChipProps) {
-  const iconKey = categoryIcons[category] || 'key';
-  const symbolIcon = icon || getPlatformIcon(iconKey);
+  // 优先使用传入的图标，否则查找映射表，最后默认为 key
+  const iconKey: IconName = icon || categoryIcons[category] || 'key';
+  const symbolIcon = getPlatformIcon(iconKey);
 
   return (
     <Pressable

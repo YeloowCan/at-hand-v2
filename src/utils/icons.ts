@@ -121,7 +121,7 @@ export function getPlatformIcon(icon: IconName): any {
 }
 
 /**
- * 分类图标映射
+ * 分类图标映射（预设分类）
  */
 export const categoryIcons: Record<string, IconName> = {
   ID_CARD: 'personBadgeKey',

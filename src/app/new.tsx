@@ -13,20 +13,11 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
 import { useDocumentStore } from '@/store/documentStore';
+import { useCategoryStore } from '@/store/categoryStore';
 import Button from '@/components/ui/Button';
 import CategoryChip from '@/components/ui/CategoryChip';
-import type { DocumentCategory } from '@/features/document/types';
+import type { CategoryId } from '@/features/document/types';
 import { getPlatformIcon } from '@/utils/icons';
-
-const CATEGORIES: { value: DocumentCategory; label: string }[] = [
-  { value: 'ID_CARD', label: '身份证' },
-  { value: 'BANK_CARD', label: '银行卡' },
-  { value: 'SOCIAL_SECURITY', label: '社保卡' },
-  { value: 'DRIVER_LICENSE', label: '驾驶证' },
-  { value: 'CONTRACT', label: '合同' },
-  { value: 'ADDRESS', label: '地址' },
-  { value: 'OTHER', label: '其他' },
-];
 
 export default function NewDocumentScreen() {
   const router = useRouter();
@@ -34,12 +25,13 @@ export default function NewDocumentScreen() {
 
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [category, setCategory] = useState<DocumentCategory>('OTHER');
+  const [category, setCategory] = useState<CategoryId>('OTHER');
   const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
   const createDocument = useDocumentStore((state) => state.createDocument);
+  const categories = useCategoryStore((state) => state.categories);
 
   const handleBack = useCallback(() => {
     if (title.trim() || content.trim()) {
@@ -152,15 +144,17 @@ export default function NewDocumentScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerClassName="py-1"
           >
-            {CATEGORIES.map((cat) => (
-              <CategoryChip
-                key={cat.value}
-                category={cat.value}
-                label={cat.label}
-                selected={category === cat.value}
-                onPress={() => setCategory(cat.value)}
-              />
-            ))}
+            {categories
+              .sort((a, b) => a.order - b.order)
+              .map((cat) => (
+                <CategoryChip
+                  key={cat.id}
+                  category={cat.id}
+                  label={cat.label}
+                  selected={category === cat.id}
+                  onPress={() => setCategory(cat.id)}
+                />
+              ))}
           </ScrollView>
         </View>
 

@@ -12,17 +12,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
 import { useDocumentStore } from '@/store/documentStore';
 import { useUIStore } from '@/store/uiStore';
+import { useCategoryStore } from '@/store/categoryStore';
 import DocumentCard from '@/components/document/DocumentCard';
 import EmptyState from '@/components/ui/EmptyState';
 import type { Document, DocumentCategory } from '@/features/document/types';
-import { getPlatformIcon, type IconName } from '@/utils/icons';
-
-const CATEGORIES: { value: DocumentCategory; label: string; iconKey: IconName; count?: number }[] = [
-  { value: 'ID_CARD', label: '证件', iconKey: 'personBadgeKey', count: 0 },
-  { value: 'BANK_CARD', label: '银行卡', iconKey: 'creditCard', count: 0 },
-  { value: 'CONTRACT', label: '个人文档', iconKey: 'document', count: 0 },
-  { value: 'OTHER', label: '密码', iconKey: 'key', count: 0 },
-];
+import { getPlatformIcon } from '@/utils/icons';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -36,6 +30,7 @@ export default function HomeScreen() {
   const listDocuments = useDocumentStore((state) => state.listDocuments);
   const selectedCategory = useUIStore((state) => state.selectedCategory);
   const setSelectedCategory = useUIStore((state) => state.setSelectedCategory);
+  const categories = useCategoryStore((state) => state.categories);
 
   // Load documents on mount
   useEffect(() => {
@@ -89,11 +84,13 @@ export default function HomeScreen() {
     router.push('/search');
   }, [router]);
 
-  // Calculate category counts
-  const categoryCounts = CATEGORIES.map((cat) => ({
-    ...cat,
-    count: documents.filter((d) => d.category === cat.value && !d.isDeleted).length,
-  }));
+  // Calculate category counts from store categories
+  const categoryCounts = categories
+    .sort((a, b) => a.order - b.order)
+    .map((cat) => ({
+      ...cat,
+      count: documents.filter((d) => d.category === cat.id && !d.isDeleted).length,
+    }));
 
   if (isLoading && !refreshing) {
     return (
@@ -175,48 +172,37 @@ export default function HomeScreen() {
 
         {/* Categories Section */}
         <View className="px-4 mt-6">
-          <View className="flex-row items-center justify-between mb-3">
-            <View className="flex-row items-center gap-2">
-              <SymbolView
-                name={getPlatformIcon('grid')}
-                type="hierarchical"
-                tintColor="#586064"
-                size={18}
-              />
-              <Text className="text-sm font-medium text-on-surface-variant">常用分类</Text>
-            </View>
-            <Pressable className="flex-row items-center gap-1">
-              <SymbolView
-                name={getPlatformIcon('filter')}
-                type="hierarchical"
-                tintColor="#0056d2"
-                size={14}
-              />
-              <Text className="text-xs text-primary">管理分类</Text>
-            </Pressable>
+          <View className="flex-row items-center gap-2 mb-3">
+            <SymbolView
+              name={getPlatformIcon('grid')}
+              type="hierarchical"
+              tintColor="#586064"
+              size={18}
+            />
+            <Text className="text-sm font-medium text-on-surface-variant">常用分类</Text>
           </View>
 
           <View className="flex-row gap-3">
             {categoryCounts.map((cat) => (
               <Pressable
-                key={cat.value}
-                onPress={() => handleCategoryPress(cat.value)}
+                key={cat.id}
+                onPress={() => handleCategoryPress(cat.id)}
                 className={`flex-1 rounded-xl p-3 items-center ${
-                  selectedCategory === cat.value
+                  selectedCategory === cat.id
                     ? 'bg-primary'
                     : 'bg-surface-container-lowest'
                 }`}
                 style={{
                   shadowColor: '#0056d2',
                   shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: selectedCategory === cat.value ? 0.15 : 0,
+                  shadowOpacity: selectedCategory === cat.id ? 0.15 : 0,
                   shadowRadius: 8,
-                  elevation: selectedCategory === cat.value ? 4 : 0,
+                  elevation: selectedCategory === cat.id ? 4 : 0,
                 }}
               >
                 <View
                   className={`w-12 h-12 rounded-full items-center justify-center mb-2 ${
-                    selectedCategory === cat.value
+                    selectedCategory === cat.id
                       ? 'bg-on-primary/20'
                       : 'bg-surface-container-high'
                   }`}
@@ -224,13 +210,13 @@ export default function HomeScreen() {
                   <SymbolView
                     name={getPlatformIcon(cat.iconKey)}
                     type="hierarchical"
-                    tintColor={selectedCategory === cat.value ? '#f8f7ff' : '#0056d2'}
+                    tintColor={selectedCategory === cat.id ? '#f8f7ff' : '#0056d2'}
                     size={24}
                   />
                 </View>
                 <Text
                   className={`text-xs font-medium ${
-                    selectedCategory === cat.value
+                    selectedCategory === cat.id
                       ? 'text-on-primary'
                       : 'text-on-surface'
                   }`}
@@ -239,7 +225,7 @@ export default function HomeScreen() {
                 </Text>
                 <Text
                   className={`text-xs mt-0.5 ${
-                    selectedCategory === cat.value
+                    selectedCategory === cat.id
                       ? 'text-on-primary/70'
                       : 'text-on-surface-variant'
                   }`}
@@ -318,7 +304,10 @@ export default function HomeScreen() {
             />
             <Text className="text-xs text-primary">首页</Text>
           </Pressable>
-          <Pressable className="flex-col items-center gap-1">
+          <Pressable
+            className="flex-col items-center gap-1"
+            onPress={() => router.push('/categories')}
+          >
             <SymbolView
               name={getPlatformIcon('grid')}
               type="hierarchical"

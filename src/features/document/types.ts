@@ -1,3 +1,4 @@
+// 预设分类类型（用于向后兼容）
 export type DocumentCategory =
   | 'ID_CARD'
   | 'BANK_CARD'
@@ -6,6 +7,9 @@ export type DocumentCategory =
   | 'CONTRACT'
   | 'ADDRESS'
   | 'OTHER';
+
+// 分类可以是预设类型或自定义分类ID
+export type CategoryId = string;
 
 export interface Attachment {
   id: string;
@@ -19,7 +23,7 @@ export interface Document {
   id: string;
   title: string;
   content: string;
-  category: DocumentCategory;
+  category: CategoryId;
   tags: string[];
   attachments: Attachment[];
   createdAt: number;
@@ -31,7 +35,7 @@ export interface Document {
 export interface CreateDocumentInput {
   title: string;
   content: string;
-  category: DocumentCategory;
+  category: CategoryId;
   tags: string[];
   attachments: Attachment[];
   createdAt: number;
@@ -43,7 +47,7 @@ export interface CreateDocumentInput {
 export interface UpdateDocumentInput {
   title?: string;
   content?: string;
-  category?: DocumentCategory;
+  category?: CategoryId;
   tags?: string[];
   attachments?: Attachment[];
   updatedAt?: number;
