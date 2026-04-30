@@ -31,10 +31,12 @@ src/
 ├── features/               # 业务模块
 │   └── document/
 │       └── types.ts        # Document 数据模型
-└── store/                  # Zustand 状态库
-    ├── documentStore.ts    # 文档状态 (CRUD、搜索、软删除)
-    ├── settingsStore.ts   # 设置状态 (PIN、生物识别、剪贴板)
-    └── uiStore.ts          # UI 状态 (搜索历史、分类筛选)
+├── store/                  # Zustand 状态库
+│   ├── documentStore.ts    # 文档状态 (CRUD、搜索、软删除)
+│   ├── settingsStore.ts   # 设置状态 (PIN、生物识别、剪贴板)
+│   └── uiStore.ts          # UI 状态 (搜索历史、分类筛选)
+└── utils/                  # 工具函数
+    └── crypto.ts           # 加密/密钥管理
 ```
 
 ---
@@ -200,6 +202,37 @@ interface Document {
 
 ---
 
+## src/utils/ 目录（工具函数）
+
+### utils/crypto.ts
+加密与密钥管理工具模块。
+
+```typescript
+// 生成随机 256-bit 加密密钥
+generateEncryptionKey(): Promise<string>
+
+// SecureStore 密钥生命周期管理
+storeKey(keyId: string, key: string): Promise<void>
+retrieveKey(keyId: string): Promise<string | null>
+deleteKey(keyId: string): Promise<void>
+hasKey(keyId: string): Promise<boolean>
+
+// 密码派生密钥（PBKDF2-like）
+deriveKeyFromPassword(password: string, salt: string, iterations?: number): Promise<string>
+
+// 生成随机盐值
+generateSalt(): Promise<string>
+```
+
+**依赖：** `expo-crypto`（随机数、哈希）、`expo-secure-store`（密钥持久化）
+
+**设计要点：**
+- `expo-crypto` 暂无原生 PBKDF2，使用 `SHA-256` 迭代 HMAC 近似实现
+- SecureStore key 使用前缀 `at_hand_key_` 隔离命名空间
+- 不强制要求生物识别认证（由应用层解锁流程控制）
+
+---
+
 ## src/store/ 目录
 
 ### documentStore.ts
@@ -341,7 +374,7 @@ getPendingMigrationCount(currentVersion: number): number
 
 - expo-sqlite 数据库持久化（**已配置初始化，Store 尚未集成**）
 - AES-256 加密模块
-- expo-secure-store 密钥存储
+- expo-secure-store 密钥存储（✅ 已完成工具层，待业务层调用）
 - expo-local-authentication 生物识别
 - expo-clipboard 剪贴板自动清除
 - expo-image-picker 附件功能

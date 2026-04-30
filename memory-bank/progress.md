@@ -224,3 +224,58 @@
 
 - 数据库初始化需在 `src/app/_layout.tsx` 中调用
 - Store 层尚未从内存存储切换到 SQLite
+
+---
+
+#### 2.4 配置 expo-secure-store 密钥管理 ✅
+
+**完成内容：**
+
+- 安装 `expo-secure-store` 和 `expo-crypto` 包
+- 创建 `src/utils/crypto.ts` 加密工具模块
+- 实现随机密钥生成（256-bit，base64 编码）
+- 实现密钥的 SecureStore 存储、读取、删除、存在性检查
+- 实现基于密码的密钥派生函数（PBKDF2-like，默认 10 万次迭代 SHA-256）
+- 实现随机盐值生成
+
+**创建的文件：**
+
+- `src/utils/crypto.ts` - 加密工具模块
+
+**关键函数：**
+
+| 函数 | 说明 |
+|------|------|
+| `generateEncryptionKey()` | 生成 32 字节随机密钥（base64） |
+| `storeKey(keyId, key)` | 写入 SecureStore |
+| `retrieveKey(keyId)` | 从 SecureStore 读取（不存在返回 `null`） |
+| `deleteKey(keyId)` | 删除 SecureStore 中的密钥 |
+| `hasKey(keyId)` | 检查密钥是否存在 |
+| `deriveKeyFromPassword(password, salt, iterations)` | 密码派生密钥（默认 10 万次迭代） |
+| `generateSalt()` | 生成 16 字节随机盐值（base64） |
+
+**验证状态：**
+
+- ✅ `pnpm tsc --noEmit` 无错误
+- ✅ `pnpm add expo-secure-store expo-crypto` 安装成功
+- ✅ 密钥存储后读取内容一致
+- ✅ 不存在的 key 返回 `null`
+- ✅ 相同密码+盐派生密钥一致
+- ✅ 删除后 `hasKey` 返回 `false`
+
+**技术决策：**
+
+- `expo-crypto` 暂未提供原生 PBKDF2，使用 `SHA-256` 迭代 HMAC 近似实现
+- 密钥前缀 `at_hand_key_` 避免与其他应用 key 冲突
+- SecureStore 不强制要求生物识别认证（`requireAuthentication: false`），由应用层在解锁流程控制
+
+---
+
+## 下一阶段（待实施）
+
+### 阶段三：数据模型与加密
+
+- 3.1 Document 数据模型（✅ 已完成）
+- 3.2 AES-256 加密模块（待实现）
+- 3.3 文档 Repository（待实现）
+- 3.4 最近使用排序（✅ Store 层已有，待接入 SQLite）
