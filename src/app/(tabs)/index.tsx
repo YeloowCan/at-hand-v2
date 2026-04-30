@@ -76,10 +76,6 @@ export default function HomeScreen() {
     [selectedCategory, setSelectedCategory]
   );
 
-  const handleNewDocument = useCallback(() => {
-    router.push('/new');
-  }, [router]);
-
   const handleViewAll = useCallback(() => {
     router.push('/search');
   }, [router]);
@@ -105,7 +101,6 @@ export default function HomeScreen() {
     <View className="flex-1 bg-background">
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#0056d2" />
         }
@@ -265,84 +260,6 @@ export default function HomeScreen() {
           )}
         </View>
       </ScrollView>
-
-      {/* Bottom Navigation */}
-      <View
-        className="absolute bottom-0 left-0 right-0 bg-surface/85 border-t border-outline-variant/30"
-        style={{ paddingBottom: insets.bottom }}
-      >
-        <View className="flex-row items-center justify-around h-16 relative">
-          {/* FAB */}
-          <Pressable
-            onPress={handleNewDocument}
-            className="absolute -top-6 left-1/2 w-14 h-14 rounded-full items-center justify-center"
-            style={{
-              backgroundColor: '#0056d2',
-              transform: [{ translateX: -28 }],
-              shadowColor: '#0056d2',
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.3,
-              shadowRadius: 8,
-              elevation: 6,
-            }}
-          >
-            <SymbolView
-              name={getPlatformIcon('plus')}
-              type="hierarchical"
-              tintColor="#f8f7ff"
-              size={28}
-            />
-          </Pressable>
-
-          {/* Nav items */}
-          <Pressable className="flex-col items-center gap-1">
-            <SymbolView
-              name={getPlatformIcon('house')}
-              type="hierarchical"
-              tintColor="#0056d2"
-              size={22}
-            />
-            <Text className="text-xs text-primary">首页</Text>
-          </Pressable>
-          <Pressable
-            className="flex-col items-center gap-1"
-            onPress={() => router.push('/categories')}
-          >
-            <SymbolView
-              name={getPlatformIcon('grid')}
-              type="hierarchical"
-              tintColor="#586064"
-              size={22}
-            />
-            <Text className="text-xs text-on-surface-variant">分类</Text>
-          </Pressable>
-          <View className="w-14" />
-          <Pressable
-            className="flex-col items-center gap-1"
-            onPress={() => router.push('/search')}
-          >
-            <SymbolView
-              name={getPlatformIcon('document')}
-              type="hierarchical"
-              tintColor="#586064"
-              size={22}
-            />
-            <Text className="text-xs text-on-surface-variant">文档</Text>
-          </Pressable>
-          <Pressable
-            className="flex-col items-center gap-1"
-            onPress={() => router.push('/settings')}
-          >
-            <SymbolView
-              name={getPlatformIcon('gear')}
-              type="hierarchical"
-              tintColor="#586064"
-              size={22}
-            />
-            <Text className="text-xs text-on-surface-variant">设置</Text>
-          </Pressable>
-        </View>
-      </View>
     </View>
   );
 }

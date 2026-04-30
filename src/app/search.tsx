@@ -60,10 +60,6 @@ export default function SearchScreen() {
     setQuery('');
   }, []);
 
-  const handleBack = useCallback(() => {
-    router.back();
-  }, [router]);
-
   const handleDocumentPress = useCallback((doc: Document) => {
     router.push({ pathname: '/document/[id]', params: { id: doc.id } });
   }, [router]);
@@ -102,14 +98,6 @@ export default function SearchScreen() {
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
       <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
-        <Pressable onPress={handleBack} className="p-2 mr-2">
-          <SymbolView
-            name={getPlatformIcon('arrowLeft')}
-            type="hierarchical"
-            tintColor="#2b3437"
-            size={22}
-          />
-        </Pressable>
         <View className="flex-1 flex-row items-center bg-surface-container-low rounded px-3">
           <SymbolView
             name={getPlatformIcon('search')}
@@ -137,9 +125,6 @@ export default function SearchScreen() {
             </Pressable>
           )}
         </View>
-        <Pressable onPress={handleBack} className="p-2 ml-2">
-          <Text className="text-base text-primary font-medium">取消</Text>
-        </Pressable>
       </View>
 
       {/* Recent Searches */}

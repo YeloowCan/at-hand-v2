@@ -8,7 +8,6 @@ import {
   TextInput,
   Modal,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
 import {
@@ -19,7 +18,6 @@ import {
 import { getPlatformIcon, type IconName } from '@/utils/icons';
 
 export default function CategoriesScreen() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
 
   const categories = useCategoryStore((state) => state.categories);
@@ -32,10 +30,6 @@ export default function CategoriesScreen() {
   const [editingCategory, setEditingCategory] = useState<CustomCategory | null>(null);
   const [newLabel, setNewLabel] = useState('');
   const [selectedIcon, setSelectedIcon] = useState<IconName>('key');
-
-  const handleBack = useCallback(() => {
-    router.back();
-  }, [router]);
 
   const handleAddPress = useCallback(() => {
     setNewLabel('');
@@ -257,14 +251,6 @@ export default function CategoriesScreen() {
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
       <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
-        <Pressable onPress={handleBack} className="p-2 mr-2">
-          <SymbolView
-            name={getPlatformIcon('arrowLeft')}
-            type="hierarchical"
-            tintColor="#2b3437"
-            size={22}
-          />
-        </Pressable>
         <Text className="text-lg font-semibold text-on-surface">分类管理</Text>
       </View>
 

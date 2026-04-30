@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
 import { View, Text, ScrollView, Pressable, Switch, Alert, ActivityIndicator } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
 import { useAuthStore } from '@/store/authStore';
@@ -8,7 +7,6 @@ import Button from '@/components/ui/Button';
 import { getPlatformIcon } from '@/utils/icons';
 
 export default function SettingsScreen() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
 
   // Auth store for security settings
@@ -38,10 +36,6 @@ export default function SettingsScreen() {
     }
     checkBiometric();
   }, [isBiometricAvailable]);
-
-  const handleBack = useCallback(() => {
-    router.back();
-  }, [router]);
 
   const handlePinToggle = useCallback(
     async (value: boolean) => {
@@ -250,14 +244,6 @@ export default function SettingsScreen() {
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
       <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
-        <Pressable onPress={handleBack} className="p-2 mr-2">
-          <SymbolView
-            name={getPlatformIcon('arrowLeft')}
-            type="hierarchical"
-            tintColor="#2b3437"
-            size={22}
-          />
-        </Pressable>
         <Text className="text-lg font-semibold text-on-surface">设置</Text>
       </View>
 
