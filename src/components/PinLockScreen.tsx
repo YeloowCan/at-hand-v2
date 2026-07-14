@@ -123,7 +123,7 @@ export default function PinLockScreen({ onUnlock }: PinLockScreenProps) {
         <SymbolView
           name={getPlatformIcon('lockShield')}
           type="hierarchical"
-          tintColor="#0056d2"
+          tintColor="#00e475"
           size={64}
         />
       </View>
@@ -173,7 +173,7 @@ export default function PinLockScreen({ onUnlock }: PinLockScreenProps) {
             <SymbolView
               name={getBiometricIcon() as any}
               type="hierarchical"
-              tintColor="#0056d2"
+              tintColor="#00e475"
               size={32}
             />
           </Pressable>
@@ -197,7 +197,7 @@ export default function PinLockScreen({ onUnlock }: PinLockScreenProps) {
           <SymbolView
             name={getPlatformIcon('close')}
             type="hierarchical"
-            tintColor="#2b3437"
+            tintColor="#c6c6ca"
             size={28}
           />
         </Pressable>
@@ -206,7 +206,7 @@ export default function PinLockScreen({ onUnlock }: PinLockScreenProps) {
       {/* Loading indicator */}
       {isVerifying && (
         <View className="absolute inset-0 bg-background/50 items-center justify-center">
-          <ActivityIndicator size="large" color="#0056d2" />
+          <ActivityIndicator size="large" color="#00e475" />
         </View>
       )}
     </View>

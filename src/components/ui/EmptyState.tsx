@@ -20,12 +20,12 @@ export default function EmptyState({
   const iconName = getPlatformIcon(icon);
 
   return (
-    <View className="items-center justify-center py-12 px-8 bg-surface-container-low rounded-xl">
+    <View className="items-center justify-center py-12 px-8 bg-surface-container-low rounded">
       <View className="w-16 h-16 bg-surface-container-high rounded-full items-center justify-center mb-4">
         <SymbolView
           name={iconName}
           type="hierarchical"
-          tintColor="#586064"
+          tintColor="#c6c6ca"
           size={32}
         />
       </View>

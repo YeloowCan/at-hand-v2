@@ -12,14 +12,14 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#f8f9fa',
-          borderTopColor: '#e3e9ec',
-          borderTopWidth: 1,
+          backgroundColor: 'rgba(53, 53, 52, 0.6)',
+          borderTopColor: 'transparent',
+          borderTopWidth: 0,
           height: 60 + insets.bottom,
           paddingBottom: insets.bottom,
         },
-        tabBarActiveTintColor: '#0056d2',
-        tabBarInactiveTintColor: '#586064',
+        tabBarActiveTintColor: '#00e475',
+        tabBarInactiveTintColor: '#c6c6ca',
       }}
       tabBar={(props) => <CustomTabBar {...props} />}
     >
@@ -110,7 +110,7 @@ function CustomTabBar(props: any) {
       }
     };
 
-    const color = isFocused ? '#0056d2' : '#586064';
+    const color = isFocused ? '#00e475' : '#c6c6ca';
 
     return (
       <Pressable
@@ -130,8 +130,12 @@ function CustomTabBar(props: any) {
 
   return (
     <View
-      className="bg-surface/95 border-t border-outline-variant/30 flex-row items-center justify-around"
-      style={{ height: 60 + insets.bottom, paddingBottom: insets.bottom }}
+      className="bg-surface-variant/60 flex-row items-center justify-around"
+      style={{
+        height: 60 + insets.bottom,
+        paddingBottom: insets.bottom,
+        borderTopWidth: 0,
+      }}
     >
       {/* Tab: 首页 */}
       {renderTabItem(state.routes[0], 0)}
@@ -142,11 +146,11 @@ function CustomTabBar(props: any) {
       {/* FAB */}
       <Pressable
         onPress={handleNewDocument}
-        className="absolute -top-6 left-1/2 w-14 h-14 rounded-full items-center justify-center z-10"
+        className="absolute -top-6 left-1/2 w-14 h-14 rounded items-center justify-center z-10"
         style={{
-          backgroundColor: '#0056d2',
+          backgroundColor: '#00e475',
           transform: [{ translateX: -28 }],
-          shadowColor: '#0056d2',
+          shadowColor: '#00e475',
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0.3,
           shadowRadius: 8,
@@ -156,7 +160,7 @@ function CustomTabBar(props: any) {
         <SymbolView
           name={getPlatformIcon('plus')}
           type="hierarchical"
-          tintColor="#f8f7ff"
+          tintColor="#00210b"
           size={28}
         />
       </Pressable>

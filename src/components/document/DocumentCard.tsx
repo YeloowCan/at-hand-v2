@@ -37,14 +37,7 @@ export default function DocumentCard({
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
-      className="bg-surface-container-lowest rounded-xl p-4"
-      style={{
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
-        elevation: 1,
-      }}
+      className="bg-surface-container-low rounded p-4"
     >
       {({ pressed }) => (
         <View className={`${pressed ? 'opacity-90' : ''}`}>
@@ -54,7 +47,7 @@ export default function DocumentCard({
                 <SymbolView
                   name={iconName}
                   type="hierarchical"
-                  tintColor="#0056d2"
+                  tintColor="#00e475"
                   size={14}
                 />
               </View>
@@ -80,7 +73,7 @@ export default function DocumentCard({
               {document.tags.slice(0, 3).map((tag) => (
                 <View
                   key={tag}
-                  className="bg-primary-fixed/50 rounded-full px-2 py-0.5"
+                  className="bg-primary-container rounded-full px-2 py-0.5"
                 >
                   <Text className="text-xs text-primary">{tag}</Text>
                 </View>

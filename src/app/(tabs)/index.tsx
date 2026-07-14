@@ -91,7 +91,7 @@ export default function HomeScreen() {
   if (isLoading && !refreshing) {
     return (
       <View className="flex-1 bg-background items-center justify-center">
-        <ActivityIndicator size="large" color="#0056d2" />
+        <ActivityIndicator size="large" color="#00e475" />
         <Text className="text-on-surface-variant mt-4">加载中...</Text>
       </View>
     );
@@ -102,19 +102,19 @@ export default function HomeScreen() {
       <ScrollView
         className="flex-1"
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#0056d2" />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00e475" />
         }
       >
-        {/* Header - Glass nav style */}
+        {/* Header */}
         <View
-          className="flex-row items-center justify-between px-4 pb-3 border-b border-outline-variant/30"
+          className="flex-row items-center justify-between px-4 pb-3"
           style={{ paddingTop: insets.top + 12 }}
         >
           <View className="flex-row items-center gap-3">
             <SymbolView
               name={getPlatformIcon('lockShield')}
               type="hierarchical"
-              tintColor="#0056d2"
+              tintColor="#00e475"
               size={24}
             />
             <Text className="text-lg font-semibold text-on-background">即取</Text>
@@ -122,29 +122,29 @@ export default function HomeScreen() {
           <View className="flex-row items-center gap-2">
             <Pressable
               onPress={handleSearchPress}
-              className="w-10 h-10 rounded-full items-center justify-center"
+              className="w-10 h-10 rounded items-center justify-center"
             >
               <SymbolView
                 name={getPlatformIcon('search')}
                 type="hierarchical"
-                tintColor="#586064"
+                tintColor="#c6c6ca"
                 size={22}
               />
             </Pressable>
-            <View className="w-8 h-8 bg-primary-container rounded-full items-center justify-center">
+            <View className="w-8 h-8 bg-primary-container rounded items-center justify-center">
               <Text className="text-sm font-semibold text-on-primary-container">我</Text>
             </View>
           </View>
         </View>
 
         {/* Security Status Card */}
-        <Pressable className="mx-4 mt-4 bg-primary-container rounded-xl p-4">
+        <Pressable className="mx-4 mt-4 bg-primary-container rounded p-4">
           <View className="flex-row items-center">
-            <View className="w-10 h-10 bg-primary rounded-full items-center justify-center mr-3">
+            <View className="w-10 h-10 bg-primary rounded items-center justify-center mr-3">
               <SymbolView
                 name={getPlatformIcon('checkmarkShield')}
                 type="hierarchical"
-                tintColor="#f8f7ff"
+                tintColor="#00210b"
                 size={20}
               />
             </View>
@@ -159,7 +159,7 @@ export default function HomeScreen() {
             <SymbolView
               name={getPlatformIcon('chevronRight')}
               type="hierarchical"
-              tintColor="#abb3b7"
+              tintColor="#8f9094"
               size={20}
             />
           </View>
@@ -171,7 +171,7 @@ export default function HomeScreen() {
             <SymbolView
               name={getPlatformIcon('grid')}
               type="hierarchical"
-              tintColor="#586064"
+              tintColor="#c6c6ca"
               size={18}
             />
             <Text className="text-sm font-medium text-on-surface-variant">常用分类</Text>
@@ -182,13 +182,13 @@ export default function HomeScreen() {
               <Pressable
                 key={cat.id}
                 onPress={() => handleCategoryPress(cat.id)}
-                className={`flex-1 rounded-xl p-3 items-center ${
+                className={`flex-1 rounded p-3 items-center ${
                   selectedCategory === cat.id
                     ? 'bg-primary'
-                    : 'bg-surface-container-lowest'
+                    : 'bg-surface-container-low'
                 }`}
                 style={{
-                  shadowColor: '#0056d2',
+                  shadowColor: '#00e475',
                   shadowOffset: { width: 0, height: 2 },
                   shadowOpacity: selectedCategory === cat.id ? 0.15 : 0,
                   shadowRadius: 8,
@@ -196,7 +196,7 @@ export default function HomeScreen() {
                 }}
               >
                 <View
-                  className={`w-12 h-12 rounded-full items-center justify-center mb-2 ${
+                  className={`w-12 h-12 rounded items-center justify-center mb-2 ${
                     selectedCategory === cat.id
                       ? 'bg-on-primary/20'
                       : 'bg-surface-container-high'
@@ -205,7 +205,7 @@ export default function HomeScreen() {
                   <SymbolView
                     name={getPlatformIcon(cat.iconKey)}
                     type="hierarchical"
-                    tintColor={selectedCategory === cat.id ? '#f8f7ff' : '#0056d2'}
+                    tintColor={selectedCategory === cat.id ? '#00210b' : '#00e475'}
                     size={24}
                   />
                 </View>
@@ -233,11 +233,11 @@ export default function HomeScreen() {
         </View>
 
         {/* Recent Documents Section */}
-        <View className="px-4 mt-6">
+        <View className="px-4 mt-6 pb-6">
           <View className="flex-row items-center justify-between mb-3">
             <Text className="text-sm font-medium text-on-surface-variant">最近使用</Text>
             <Pressable onPress={handleViewAll}>
-              <Text className="text-xs text-primary">查看全部</Text>
+              <Text className="text-xs text-tertiary">查看全部</Text>
             </Pressable>
           </View>
 

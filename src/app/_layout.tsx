@@ -52,7 +52,7 @@ export default function RootLayout() {
   if (!isDbReady || !isInitialized) {
     return (
       <View className="flex-1 bg-background items-center justify-center">
-        <ActivityIndicator size="large" color="#0056d2" />
+        <ActivityIndicator size="large" color="#00e475" />
         <Text className="text-on-surface-variant mt-4">正在初始化...</Text>
       </View>
     );
@@ -62,7 +62,7 @@ export default function RootLayout() {
   if (pinEnabled && !isUnlocked) {
     return (
       <View className="flex-1 bg-background">
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <PinLockScreen onUnlock={() => useAuthStore.getState().unlock()} />
       </View>
     );
@@ -71,11 +71,11 @@ export default function RootLayout() {
   // App is ready and unlocked
   return (
     <View className="flex-1 bg-background">
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: '#f8f9fa' },
+          contentStyle: { backgroundColor: '#131313' },
         }}
       />
     </View>

@@ -24,13 +24,13 @@ export default function CategoryChip({
   return (
     <Pressable
       onPress={onPress}
-      className={`flex-row items-center rounded-full px-3.5 py-2.5 mr-2.5 ${
+      className={`flex-row items-center rounded px-3.5 py-2.5 mr-2.5 ${
         selected
           ? 'bg-primary'
-          : 'bg-surface-container-lowest border border-outline-variant/15'
+          : 'bg-surface-container-lowest border border-outline-variant/10'
       }`}
       style={{
-        shadowColor: selected ? '#0056d2' : 'transparent',
+        shadowColor: selected ? '#00e475' : 'transparent',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: selected ? 0.2 : 0,
         shadowRadius: 4,
@@ -45,7 +45,7 @@ export default function CategoryChip({
         <SymbolView
           name={symbolIcon}
           type="hierarchical"
-          tintColor={selected ? '#f8f7ff' : '#0056d2'}
+          tintColor={selected ? '#00210b' : '#00e475'}
           size={14}
         />
       </View>

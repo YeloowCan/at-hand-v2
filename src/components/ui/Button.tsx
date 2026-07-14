@@ -43,12 +43,12 @@ export default function Button({
     <Text
       className={`font-semibold ${textSizeClasses[size]} ${
         isPrimary
-          ? 'text-on-primary'
+          ? 'text-on-primary-fixed'
           : variant === 'secondary'
             ? 'text-on-surface'
             : variant === 'danger'
               ? 'text-on-error'
-              : 'text-primary'
+              : 'text-tertiary'
       } ${isDisabled ? 'opacity-50' : ''}`}
     >
       {title}
@@ -56,21 +56,21 @@ export default function Button({
   );
 
   const content = loading ? (
-    <ActivityIndicator size="small" color={isPrimary ? '#f8f7ff' : '#0056d2'} />
+    <ActivityIndicator size="small" color={isPrimary ? '#00210b' : '#00e475'} />
   ) : (
     textContent
   );
 
-  // Primary button uses gradient
+  // Primary button uses gradient (Cyber Green)
   if (isPrimary) {
     return (
       <Pressable onPress={onPress} disabled={isDisabled} style={style}>
         {({ pressed }) => (
           <LinearGradient
-            colors={['#0056d2', '#004bb9']}
+            colors={['#00e475', '#009248']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            className={`${sizeClasses[size]} rounded-lg items-center justify-center ${
+            className={`${sizeClasses[size]} rounded items-center justify-center ${
               pressed && !isDisabled ? 'opacity-90' : ''
             } ${isDisabled ? 'opacity-50' : ''}`}
           >
@@ -83,7 +83,7 @@ export default function Button({
 
   const bgClasses = {
     secondary: 'bg-surface-container-highest',
-    danger: 'bg-error',
+    danger: 'bg-error-container',
     ghost: 'bg-transparent',
   };
 
@@ -92,7 +92,7 @@ export default function Button({
       onPress={onPress}
       disabled={isDisabled}
       style={style}
-      className={`${sizeClasses[size]} ${bgClasses[variant]} rounded-lg items-center justify-center ${
+      className={`${sizeClasses[size]} ${bgClasses[variant]} rounded items-center justify-center ${
         variant === 'secondary' ? 'border border-outline-variant/10' : ''
       } ${isDisabled ? 'opacity-50' : ''}`}
     >

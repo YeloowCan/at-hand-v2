@@ -148,12 +148,12 @@ export default function SettingsScreen() {
       style={{ top: insets.top }}
     >
       <View
-        className="bg-surface-container-lowest rounded-2xl p-6 w-[85%] max-w-[340px]"
+        className="bg-surface-container-lowest rounded p-6 w-[85%] max-w-[340px]"
         style={{
           shadowColor: '#000',
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: 0.15,
-          shadowRadius: 24,
+          shadowOffset: { width: 0, height: 24 },
+          shadowOpacity: 0.4,
+          shadowRadius: 48,
           elevation: 8,
         }}
       >
@@ -214,7 +214,7 @@ export default function SettingsScreen() {
             <SymbolView
               name={getPlatformIcon('close')}
               type="hierarchical"
-              tintColor="#2b3437"
+              tintColor="#e5e2e1"
               size={24}
             />
           </Pressable>
@@ -243,7 +243,7 @@ export default function SettingsScreen() {
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
-      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest">
         <Text className="text-lg font-semibold text-on-surface">设置</Text>
       </View>
 
@@ -254,13 +254,13 @@ export default function SettingsScreen() {
 
           <View className="bg-surface-container-lowest">
             {/* PIN Code */}
-            <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
+            <View className="flex-row items-center justify-between px-4 py-3.5">
               <View className="flex-row items-center shrink">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
                   <SymbolView
                     name={getPlatformIcon('lock')}
                     type="hierarchical"
-                    tintColor="#0056d2"
+                    tintColor="#00e475"
                     size={18}
                   />
                 </View>
@@ -272,19 +272,19 @@ export default function SettingsScreen() {
               <Switch
                 value={pinEnabled}
                 onValueChange={handlePinToggle}
-                trackColor={{ false: '#e3e9ec', true: '#0056d2' }}
+                trackColor={{ false: '#2a2a2a', true: '#00e475' }}
                 disabled={isLoading}
               />
             </View>
 
             {/* Biometric */}
-            <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
+            <View className="flex-row items-center justify-between px-4 py-3.5">
               <View className="flex-row items-center shrink">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
                   <SymbolView
                     name={getPlatformIcon('fingerprint')}
                     type="hierarchical"
-                    tintColor="#0056d2"
+                    tintColor="#00e475"
                     size={18}
                   />
                 </View>
@@ -298,7 +298,7 @@ export default function SettingsScreen() {
               <Switch
                 value={biometricEnabled}
                 onValueChange={handleBiometricToggle}
-                trackColor={{ false: '#e3e9ec', true: '#0056d2' }}
+                trackColor={{ false: '#2a2a2a', true: '#00e475' }}
                 disabled={!biometricAvailable || !pinEnabled || isLoading}
               />
             </View>
@@ -310,7 +310,7 @@ export default function SettingsScreen() {
                   <SymbolView
                     name={getPlatformIcon('clipboard')}
                     type="hierarchical"
-                    tintColor="#0056d2"
+                    tintColor="#00e475"
                     size={18}
                   />
                 </View>
@@ -322,7 +322,7 @@ export default function SettingsScreen() {
               <Switch
                 value={clipboardAutoClear}
                 onValueChange={handleClipboardToggle}
-                trackColor={{ false: '#e3e9ec', true: '#0056d2' }}
+                trackColor={{ false: '#2a2a2a', true: '#00e475' }}
               />
             </View>
           </View>
@@ -333,13 +333,13 @@ export default function SettingsScreen() {
           <Text className="text-sm font-semibold text-primary px-4 mb-2">数据</Text>
 
           <View className="bg-surface-container-lowest">
-            <Pressable className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
+            <Pressable className="flex-row items-center justify-between px-4 py-3.5">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
                   <SymbolView
                     name={getPlatformIcon('share')}
                     type="hierarchical"
-                    tintColor="#0056d2"
+                    tintColor="#00e475"
                     size={18}
                   />
                 </View>
@@ -351,7 +351,7 @@ export default function SettingsScreen() {
               <SymbolView
                 name={getPlatformIcon('chevronRight')}
                 type="hierarchical"
-                tintColor="#abb3b7"
+                tintColor="#8f9094"
                 size={18}
               />
             </Pressable>
@@ -362,7 +362,7 @@ export default function SettingsScreen() {
                   <SymbolView
                     name={getPlatformIcon('trash')}
                     type="hierarchical"
-                    tintColor="#9f403d"
+                    tintColor="#ffb4ab"
                     size={18}
                   />
                 </View>
@@ -374,7 +374,7 @@ export default function SettingsScreen() {
               <SymbolView
                 name={getPlatformIcon('chevronRight')}
                 type="hierarchical"
-                tintColor="#abb3b7"
+                tintColor="#8f9094"
                 size={18}
               />
             </Pressable>
@@ -386,13 +386,13 @@ export default function SettingsScreen() {
           <Text className="text-sm font-semibold text-primary px-4 mb-2">关于</Text>
 
           <View className="bg-surface-container-lowest">
-            <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
+            <View className="flex-row items-center justify-between px-4 py-3.5">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
                   <SymbolView
                     name={getPlatformIcon('info')}
                     type="hierarchical"
-                    tintColor="#0056d2"
+                    tintColor="#00e475"
                     size={18}
                   />
                 </View>
@@ -401,13 +401,13 @@ export default function SettingsScreen() {
               <Text className="text-base text-on-surface-variant">1.0.0</Text>
             </View>
 
-            <Pressable className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline-variant/10">
+            <Pressable className="flex-row items-center justify-between px-4 py-3.5">
               <View className="flex-row items-center">
                 <View className="w-8 h-8 bg-surface-container-high rounded items-center justify-center mr-3">
                   <SymbolView
                     name={getPlatformIcon('shield')}
                     type="hierarchical"
-                    tintColor="#0056d2"
+                    tintColor="#00e475"
                     size={18}
                   />
                 </View>
@@ -416,7 +416,7 @@ export default function SettingsScreen() {
               <SymbolView
                 name={getPlatformIcon('chevronRight')}
                 type="hierarchical"
-                tintColor="#abb3b7"
+                tintColor="#8f9094"
                 size={18}
               />
             </Pressable>
@@ -427,7 +427,7 @@ export default function SettingsScreen() {
                   <SymbolView
                     name={getPlatformIcon('document')}
                     type="hierarchical"
-                    tintColor="#0056d2"
+                    tintColor="#00e475"
                     size={18}
                   />
                 </View>
@@ -436,7 +436,7 @@ export default function SettingsScreen() {
               <SymbolView
                 name={getPlatformIcon('chevronRight')}
                 type="hierarchical"
-                tintColor="#abb3b7"
+                tintColor="#8f9094"
                 size={18}
               />
             </Pressable>
@@ -449,7 +449,7 @@ export default function SettingsScreen() {
       {/* Loading overlay */}
       {isLoading && !isPinSetting && (
         <View className="absolute inset-0 bg-background/50 items-center justify-center">
-          <ActivityIndicator size="large" color="#0056d2" />
+          <ActivityIndicator size="large" color="#00e475" />
         </View>
       )}
     </View>

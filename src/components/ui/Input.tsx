@@ -18,7 +18,7 @@ export default function Input({ label, error, containerStyle, style, ...props }:
         className={`bg-surface-container-high text-on-surface text-base px-4 py-3 rounded ${
           error ? 'border-b-2 border-error' : ''
         } ${props.multiline ? 'min-h-[100px] text-top' : ''}`}
-        placeholderTextColor="#586064"
+        placeholderTextColor="#8f9094"
         style={style}
         {...props}
       />

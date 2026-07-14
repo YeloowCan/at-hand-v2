@@ -107,16 +107,16 @@ export default function CategoriesScreen() {
           <Pressable
             key={icon.key}
             onPress={() => setSelectedIcon(icon.key)}
-            className={`w-12 h-12 rounded-xl items-center justify-center ${
+            className={`w-12 h-12 rounded items-center justify-center ${
               selectedIcon === icon.key
                 ? 'bg-primary'
-                : 'bg-surface-container-high border border-outline-variant/30'
+                : 'bg-surface-container-high border border-outline-variant/15'
             }`}
           >
             <SymbolView
               name={getPlatformIcon(icon.key)}
               type="hierarchical"
-              tintColor={selectedIcon === icon.key ? '#f8f7ff' : '#0056d2'}
+              tintColor={selectedIcon === icon.key ? '#00210b' : '#00e475'}
               size={24}
             />
           </Pressable>
@@ -137,12 +137,12 @@ export default function CategoriesScreen() {
         style={{ paddingTop: insets.top }}
       >
         <View
-          className="bg-surface-container-lowest rounded-2xl p-5 w-[85%] max-w-[340px]"
+          className="bg-surface-container-lowest rounded p-5 w-[85%] max-w-[340px]"
           style={{
             shadowColor: '#000',
-            shadowOffset: { width: 0, height: 8 },
-            shadowOpacity: 0.15,
-            shadowRadius: 24,
+            shadowOffset: { width: 0, height: 24 },
+            shadowOpacity: 0.4,
+            shadowRadius: 48,
             elevation: 8,
           }}
         >
@@ -156,9 +156,9 @@ export default function CategoriesScreen() {
               value={newLabel}
               onChangeText={setNewLabel}
               placeholder="输入分类名称"
-              placeholderTextColor="#abb3b7"
+              placeholderTextColor="#8f9094"
               maxLength={10}
-              className="bg-surface-container-high rounded-xl px-4 py-3 text-base text-on-surface border border-outline-variant/30"
+              className="bg-surface-container-high rounded px-4 py-3 text-base text-on-surface border border-outline-variant/15"
             />
             <Text className="text-xs text-on-surface-variant mt-1 text-right">
               {newLabel.length}/10
@@ -170,13 +170,13 @@ export default function CategoriesScreen() {
           <View className="flex-row gap-3 mt-2">
             <Pressable
               onPress={() => setIsAddModalVisible(false)}
-              className="flex-1 bg-surface-container-high rounded-xl py-3 items-center"
+              className="flex-1 bg-surface-container-high rounded py-3 items-center"
             >
               <Text className="text-base text-on-surface">取消</Text>
             </Pressable>
             <Pressable
               onPress={handleAddConfirm}
-              className="flex-1 bg-primary rounded-xl py-3 items-center"
+              className="flex-1 bg-primary rounded py-3 items-center"
             >
               <Text className="text-base text-on-primary font-medium">添加</Text>
             </Pressable>
@@ -198,12 +198,12 @@ export default function CategoriesScreen() {
         style={{ paddingTop: insets.top }}
       >
         <View
-          className="bg-surface-container-lowest rounded-2xl p-5 w-[85%] max-w-[340px]"
+          className="bg-surface-container-lowest rounded p-5 w-[85%] max-w-[340px]"
           style={{
             shadowColor: '#000',
-            shadowOffset: { width: 0, height: 8 },
-            shadowOpacity: 0.15,
-            shadowRadius: 24,
+            shadowOffset: { width: 0, height: 24 },
+            shadowOpacity: 0.4,
+            shadowRadius: 48,
             elevation: 8,
           }}
         >
@@ -217,9 +217,9 @@ export default function CategoriesScreen() {
               value={newLabel}
               onChangeText={setNewLabel}
               placeholder="输入分类名称"
-              placeholderTextColor="#abb3b7"
+              placeholderTextColor="#8f9094"
               maxLength={10}
-              className="bg-surface-container-high rounded-xl px-4 py-3 text-base text-on-surface border border-outline-variant/30"
+              className="bg-surface-container-high rounded px-4 py-3 text-base text-on-surface border border-outline-variant/15"
             />
             <Text className="text-xs text-on-surface-variant mt-1 text-right">
               {newLabel.length}/10
@@ -231,13 +231,13 @@ export default function CategoriesScreen() {
           <View className="flex-row gap-3 mt-2">
             <Pressable
               onPress={() => setIsEditModalVisible(false)}
-              className="flex-1 bg-surface-container-high rounded-xl py-3 items-center"
+              className="flex-1 bg-surface-container-high rounded py-3 items-center"
             >
               <Text className="text-base text-on-surface">取消</Text>
             </Pressable>
             <Pressable
               onPress={handleEditConfirm}
-              className="flex-1 bg-primary rounded-xl py-3 items-center"
+              className="flex-1 bg-primary rounded py-3 items-center"
             >
               <Text className="text-base text-on-primary font-medium">保存</Text>
             </Pressable>
@@ -250,18 +250,18 @@ export default function CategoriesScreen() {
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
-      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest">
         <Text className="text-lg font-semibold text-on-surface">分类管理</Text>
       </View>
 
       <ScrollView className="flex-1">
         {/* Info Section */}
         <View className="px-4 py-4">
-          <View className="flex-row items-start gap-2 bg-surface-container-lowest rounded-xl p-3">
+          <View className="flex-row items-start gap-2 bg-surface-container-lowest rounded p-3">
             <SymbolView
               name={getPlatformIcon('info')}
               type="hierarchical"
-              tintColor="#0056d2"
+              tintColor="#00e475"
               size={18}
             />
             <Text className="text-sm text-on-surface-variant flex-1">
@@ -274,7 +274,7 @@ export default function CategoriesScreen() {
         <View className="px-4">
           <Text className="text-sm font-semibold text-primary mb-2">所有分类</Text>
 
-          <View className="bg-surface-container-lowest rounded-xl">
+          <View className="bg-surface-container-lowest rounded">
             {categories
               .sort((a, b) => a.order - b.order)
               .map((category, index) => (
@@ -282,19 +282,15 @@ export default function CategoriesScreen() {
                   key={category.id}
                   onPress={() => handleEditPress(category)}
                   onLongPress={() => handleDeletePress(category)}
-                  className={`flex-row items-center justify-between px-4 py-3.5 ${
-                    index < categories.length - 1
-                      ? 'border-b border-outline-variant/10'
-                      : ''
-                  }`}
+                  className="flex-row items-center justify-between px-4 py-3.5"
                   style={{ opacity: category.isDefault ? 1 : 0.95 }}
                 >
                   <View className="flex-row items-center shrink">
-                    <View className="w-10 h-10 bg-surface-container-high rounded-xl items-center justify-center mr-3">
+                    <View className="w-10 h-10 bg-surface-container-high rounded items-center justify-center mr-3">
                       <SymbolView
                         name={getPlatformIcon(category.iconKey)}
                         type="hierarchical"
-                        tintColor="#0056d2"
+                        tintColor="#00e475"
                         size={22}
                       />
                     </View>
@@ -311,12 +307,12 @@ export default function CategoriesScreen() {
                     {!category.isDefault && (
                       <Pressable
                         onPress={() => handleDeletePress(category)}
-                        className="w-8 h-8 rounded-lg items-center justify-center"
+                        className="w-8 h-8 rounded items-center justify-center"
                       >
                         <SymbolView
                           name={getPlatformIcon('trash')}
                           type="hierarchical"
-                          tintColor="#9f403d"
+                          tintColor="#ffb4ab"
                           size={18}
                         />
                       </Pressable>
@@ -324,7 +320,7 @@ export default function CategoriesScreen() {
                     <SymbolView
                       name={getPlatformIcon('chevronRight')}
                       type="hierarchical"
-                      tintColor="#abb3b7"
+                      tintColor="#8f9094"
                       size={18}
                     />
                   </View>
@@ -337,12 +333,12 @@ export default function CategoriesScreen() {
         <View className="px-4 mt-6 mb-8">
           <Pressable
             onPress={handleAddPress}
-            className="flex-row items-center justify-center bg-surface-container-lowest rounded-xl py-4 border border-outline-variant/30"
+            className="flex-row items-center justify-center bg-surface-container-lowest rounded py-4 border border-outline-variant/15"
           >
             <SymbolView
               name={getPlatformIcon('add')}
               type="hierarchical"
-              tintColor="#0056d2"
+              tintColor="#00e475"
               size={22}
             />
             <Text className="text-base text-primary font-medium ml-2">

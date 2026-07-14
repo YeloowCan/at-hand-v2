@@ -72,7 +72,7 @@ export default function SearchScreen() {
     if (isSearching) {
       return (
         <View className="flex-1 justify-center items-center py-8">
-          <ActivityIndicator size="large" color="#0056d2" />
+          <ActivityIndicator size="large" color="#00e475" />
         </View>
       );
     }
@@ -97,18 +97,18 @@ export default function SearchScreen() {
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
-      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest">
         <View className="flex-1 flex-row items-center bg-surface-container-low rounded px-3">
           <SymbolView
             name={getPlatformIcon('search')}
             type="hierarchical"
-            tintColor="#586064"
+            tintColor="#c6c6ca"
             size={18}
           />
           <TextInput
             className="flex-1 h-10 text-base text-on-surface ml-2"
             placeholder="搜索文档..."
-            placeholderTextColor="#586064"
+            placeholderTextColor="#8f9094"
             value={query}
             onChangeText={handleSearch}
             autoFocus
@@ -119,7 +119,7 @@ export default function SearchScreen() {
               <SymbolView
                 name={getPlatformIcon('close')}
                 type="hierarchical"
-                tintColor="#abb3b7"
+                tintColor="#8f9094"
                 size={18}
               />
             </Pressable>
@@ -135,14 +135,14 @@ export default function SearchScreen() {
               最近搜索
             </Text>
             <Pressable onPress={clearRecentSearches}>
-              <Text className="text-sm text-primary">清除</Text>
+              <Text className="text-sm text-tertiary">清除</Text>
             </Pressable>
           </View>
           <View className="px-4">
             {recentSearches.map((item, index) => (
               <Pressable
                 key={`${item}-${index}`}
-                className="flex-row justify-between items-center py-2.5 border-b border-outline-variant/10"
+                className="flex-row justify-between items-center py-2.5"
                 onPress={() => setQuery(item)}
               >
                 <Text className="text-base text-on-surface">{item}</Text>
@@ -153,7 +153,7 @@ export default function SearchScreen() {
                   <SymbolView
                     name={getPlatformIcon('close')}
                     type="hierarchical"
-                    tintColor="#abb3b7"
+                    tintColor="#8f9094"
                     size={16}
                   />
                 </Pressable>

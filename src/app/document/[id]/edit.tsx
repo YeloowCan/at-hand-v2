@@ -123,18 +123,18 @@ export default function EditDocumentScreen() {
   if (isLoading) {
     return (
       <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest">
           <Pressable onPress={handleBack} className="p-2 mr-2">
             <SymbolView
               name={getPlatformIcon('chevronLeft')}
               type="hierarchical"
-              tintColor="#2b3437"
+              tintColor="#e5e2e1"
               size={22}
             />
           </Pressable>
         </View>
         <View className="flex-1 justify-center items-center px-8">
-          <ActivityIndicator size="large" color="#0056d2" />
+          <ActivityIndicator size="large" color="#00e475" />
         </View>
       </View>
     );
@@ -143,12 +143,12 @@ export default function EditDocumentScreen() {
   if (!document) {
     return (
       <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest">
           <Pressable onPress={handleBack} className="p-2 mr-2">
             <SymbolView
               name={getPlatformIcon('chevronLeft')}
               type="hierarchical"
-              tintColor="#2b3437"
+              tintColor="#e5e2e1"
               size={22}
             />
           </Pressable>
@@ -166,14 +166,14 @@ export default function EditDocumentScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View
-        className="flex-row items-center px-4 pb-3 bg-surface-container-lowest border-b border-outline-variant/10"
+        className="flex-row items-center px-4 pb-3 bg-surface-container-lowest"
         style={{ paddingTop: insets.top + 12 }}
       >
         <Pressable onPress={handleBack} className="p-2 mr-2">
           <SymbolView
             name={getPlatformIcon('chevronLeft')}
             type="hierarchical"
-            tintColor="#2b3437"
+            tintColor="#e5e2e1"
             size={22}
           />
         </Pressable>
@@ -193,11 +193,11 @@ export default function EditDocumentScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {/* Security Note */}
-        <View className="bg-primary-container rounded-xl p-3 mb-6 flex-row items-center">
+        <View className="bg-primary-container rounded p-3 mb-6 flex-row items-center">
           <SymbolView
             name={getPlatformIcon('shield')}
             type="hierarchical"
-            tintColor="#0056d2"
+            tintColor="#00e475"
             size={18}
           />
           <Text className="text-sm text-primary ml-2">所有数据将本地加密存储</Text>
@@ -231,7 +231,7 @@ export default function EditDocumentScreen() {
           <TextInput
             className="bg-surface-container-high text-on-surface text-base px-4 py-3.5 rounded"
             placeholder="输入文档标题"
-            placeholderTextColor="#586064"
+            placeholderTextColor="#8f9094"
             value={title}
             onChangeText={setTitle}
             maxLength={100}
@@ -244,7 +244,7 @@ export default function EditDocumentScreen() {
           <TextInput
             className="bg-surface-container-high text-on-surface text-base px-4 py-3.5 rounded min-h-[150px]"
             placeholder="输入文档内容"
-            placeholderTextColor="#586064"
+            placeholderTextColor="#8f9094"
             value={content}
             onChangeText={setContent}
             multiline
@@ -259,7 +259,7 @@ export default function EditDocumentScreen() {
             <TextInput
               className="flex-1 bg-surface-container-high text-on-surface text-base px-4 py-3.5 rounded"
               placeholder="输入标签后添加"
-              placeholderTextColor="#586064"
+              placeholderTextColor="#8f9094"
               value={tagInput}
               onChangeText={setTagInput}
               onSubmitEditing={handleAddTag}
@@ -278,7 +278,7 @@ export default function EditDocumentScreen() {
               {tags.map((tag) => (
                 <View
                   key={tag}
-                  className="flex-row items-center bg-primary-fixed/50 rounded-full px-3 py-1.5 gap-1.5"
+                  className="flex-row items-center bg-primary-container rounded-full px-3 py-1.5 gap-1.5"
                 >
                   <Text className="text-sm text-primary">{tag}</Text>
                   <Pressable
@@ -288,7 +288,7 @@ export default function EditDocumentScreen() {
                     <SymbolView
                       name={getPlatformIcon('close')}
                       type="hierarchical"
-                      tintColor="#0056d2"
+                      tintColor="#00e475"
                       size={14}
                     />
                   </Pressable>

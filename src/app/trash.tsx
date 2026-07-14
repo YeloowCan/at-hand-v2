@@ -121,7 +121,7 @@ export default function TrashScreen() {
   if (isLoading && deletedDocuments.length === 0) {
     return (
       <View className="flex-1 bg-background items-center justify-center" style={{ paddingTop: insets.top }}>
-        <ActivityIndicator size="large" color="#0056d2" />
+        <ActivityIndicator size="large" color="#00e475" />
         <Text className="text-on-surface-variant mt-4">加载中...</Text>
       </View>
     );
@@ -130,12 +130,12 @@ export default function TrashScreen() {
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
-      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest">
         <Pressable onPress={handleBack} className="p-2 mr-2">
           <SymbolView
             name={getPlatformIcon('arrowLeft')}
             type="hierarchical"
-            tintColor="#2b3437"
+            tintColor="#e5e2e1"
             size={22}
           />
         </Pressable>
@@ -149,11 +149,11 @@ export default function TrashScreen() {
 
       {/* Info Banner */}
       {deletedDocuments.length > 0 && (
-        <View className="bg-surface-container-lowest mx-4 mt-4 rounded-xl p-3 flex-row items-center">
+        <View className="bg-surface-container-lowest mx-4 mt-4 rounded p-3 flex-row items-center">
           <SymbolView
             name={getPlatformIcon('info')}
             type="hierarchical"
-            tintColor="#586064"
+            tintColor="#c6c6ca"
             size={18}
           />
           <Text className="text-sm text-on-surface-variant ml-2">

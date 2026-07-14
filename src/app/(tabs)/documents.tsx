@@ -68,7 +68,7 @@ export default function DocumentsScreen() {
   if (isLoading) {
     return (
       <View className="flex-1 bg-background items-center justify-center">
-        <ActivityIndicator size="large" color="#0056d2" />
+        <ActivityIndicator size="large" color="#00e475" />
         <Text className="text-on-surface-variant mt-4">加载中...</Text>
       </View>
     );
@@ -77,12 +77,12 @@ export default function DocumentsScreen() {
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {/* Header */}
-      <View className="flex-row items-center justify-between px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+      <View className="flex-row items-center justify-between px-4 py-3 bg-surface-container-lowest">
         <View className="flex-row items-center gap-2">
           <SymbolView
             name={getPlatformIcon('document')}
             type="hierarchical"
-            tintColor="#0056d2"
+            tintColor="#00e475"
             size={20}
           />
           <Text className="text-lg font-semibold text-on-surface">全部文档</Text>
@@ -93,12 +93,12 @@ export default function DocumentsScreen() {
         <View className="flex-row items-center gap-2">
           <Pressable
             onPress={handleSearch}
-            className="w-10 h-10 rounded-full items-center justify-center"
+            className="w-10 h-10 rounded items-center justify-center"
           >
             <SymbolView
               name={getPlatformIcon('search')}
               type="hierarchical"
-              tintColor="#586064"
+              tintColor="#c6c6ca"
               size={22}
             />
           </Pressable>
@@ -106,7 +106,7 @@ export default function DocumentsScreen() {
       </View>
 
       {/* Category Filter Chips */}
-      <View className="px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+      <View className="px-4 py-3 bg-surface-container-lowest">
         <FlatList
           horizontal
           data={categories.sort((a, b) => a.order - b.order)}
@@ -118,12 +118,12 @@ export default function DocumentsScreen() {
             ).length;
             return (
               <View
-                className="flex-row items-center bg-surface-container-high rounded-full px-3 py-1.5 mr-2"
+                className="flex-row items-center bg-surface-container-high rounded px-3 py-1.5 mr-2"
               >
                 <SymbolView
                   name={getPlatformIcon(item.iconKey)}
                   type="hierarchical"
-                  tintColor="#0056d2"
+                  tintColor="#00e475"
                   size={14}
                 />
                 <Text className="text-xs text-on-surface ml-1.5">{item.label}</Text>

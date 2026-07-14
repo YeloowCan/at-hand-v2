@@ -121,18 +121,18 @@ export default function DocumentDetailScreen() {
   if (isLoading) {
     return (
       <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest">
           <Pressable onPress={handleBack} className="p-2 mr-2">
             <SymbolView
               name={getPlatformIcon('chevronLeft')}
               type="hierarchical"
-              tintColor="#2b3437"
+              tintColor="#e5e2e1"
               size={22}
             />
           </Pressable>
         </View>
         <View className="flex-1 justify-center items-center px-8">
-          <ActivityIndicator size="large" color="#0056d2" />
+          <ActivityIndicator size="large" color="#00e475" />
         </View>
       </View>
     );
@@ -141,12 +141,12 @@ export default function DocumentDetailScreen() {
   if (!document) {
     return (
       <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+        <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest">
           <Pressable onPress={handleBack} className="p-2 mr-2">
             <SymbolView
               name={getPlatformIcon('chevronLeft')}
               type="hierarchical"
-              tintColor="#2b3437"
+              tintColor="#e5e2e1"
               size={22}
             />
           </Pressable>
@@ -175,12 +175,12 @@ export default function DocumentDetailScreen() {
       )}
 
       {/* Header */}
-      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest border-b border-outline-variant/10">
+      <View className="flex-row items-center px-4 py-3 bg-surface-container-lowest">
         <Pressable onPress={handleBack} className="p-2 mr-2">
           <SymbolView
             name={getPlatformIcon('chevronLeft')}
             type="hierarchical"
-            tintColor="#2b3437"
+            tintColor="#e5e2e1"
             size={22}
           />
         </Pressable>
@@ -188,7 +188,7 @@ export default function DocumentDetailScreen() {
           {document.title}
         </Text>
         <Pressable onPress={handleEdit} className="p-2">
-          <Text className="text-base text-primary font-medium">编辑</Text>
+          <Text className="text-base text-tertiary font-medium">编辑</Text>
         </Pressable>
       </View>
 
@@ -197,12 +197,12 @@ export default function DocumentDetailScreen() {
         contentContainerClassName="p-4"
       >
         {/* Security Status */}
-        <View className="bg-primary-container rounded-xl p-3 mb-4 flex-row items-center">
-          <View className="w-8 h-8 bg-primary rounded-full items-center justify-center mr-3">
+        <View className="bg-primary-container rounded p-3 mb-4 flex-row items-center">
+          <View className="w-8 h-8 bg-primary rounded items-center justify-center mr-3">
             <SymbolView
               name={getPlatformIcon('lock')}
               type="hierarchical"
-              tintColor="#f8f7ff"
+              tintColor="#00210b"
               size={16}
             />
           </View>
@@ -215,7 +215,7 @@ export default function DocumentDetailScreen() {
             <SymbolView
               name={categoryName}
               type="hierarchical"
-              tintColor="#0056d2"
+              tintColor="#00e475"
               size={14}
             />
           </View>
@@ -223,7 +223,7 @@ export default function DocumentDetailScreen() {
         </View>
 
         {/* Content Card */}
-        <View className="bg-surface-container-lowest rounded-xl p-5 mb-4">
+        <View className="bg-surface-container-low rounded p-5 mb-4">
           <Text className="text-base text-on-surface leading-6">{document.content}</Text>
         </View>
 
@@ -233,7 +233,7 @@ export default function DocumentDetailScreen() {
             <Text className="text-sm font-semibold text-on-surface-variant mb-2">标签</Text>
             <View className="flex-row flex-wrap gap-2">
               {document.tags.map((tag) => (
-                <View key={tag} className="bg-primary-fixed/50 rounded-full px-3 py-1.5">
+                <View key={tag} className="bg-primary-container rounded-full px-3 py-1.5">
                   <Text className="text-sm text-primary">{tag}</Text>
                 </View>
               ))}
@@ -242,12 +242,12 @@ export default function DocumentDetailScreen() {
         )}
 
         {/* Metadata */}
-        <View className="bg-surface-container-low rounded-xl p-4">
+        <View className="bg-surface-container-low rounded p-4">
           <View className="flex-row items-center gap-2 mb-2">
             <SymbolView
               name={getPlatformIcon('calendarAdd')}
               type="hierarchical"
-              tintColor="#586064"
+              tintColor="#c6c6ca"
               size={16}
             />
             <Text className="text-sm text-on-surface-variant">
@@ -258,7 +258,7 @@ export default function DocumentDetailScreen() {
             <SymbolView
               name={getPlatformIcon('refresh')}
               type="hierarchical"
-              tintColor="#586064"
+              tintColor="#c6c6ca"
               size={16}
             />
             <Text className="text-sm text-on-surface-variant">
@@ -270,7 +270,7 @@ export default function DocumentDetailScreen() {
               <SymbolView
                 name={getPlatformIcon('lastUsed')}
                 type="hierarchical"
-                tintColor="#586064"
+                tintColor="#c6c6ca"
                 size={16}
               />
               <Text className="text-sm text-on-surface-variant">
@@ -283,7 +283,7 @@ export default function DocumentDetailScreen() {
 
       {/* Action Bar */}
       <View
-        className="flex-row px-4 pt-3 bg-surface-container-lowest border-t border-outline-variant/10 gap-3"
+        className="flex-row px-4 pt-3 bg-surface-container-lowest gap-3"
         style={{ paddingBottom: insets.bottom + 12 }}
       >
         <View className="flex-1">
