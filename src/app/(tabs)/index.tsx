@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -15,19 +15,18 @@ import { useUIStore } from '@/store/uiStore';
 import { useCategoryStore } from '@/store/categoryStore';
 import DocumentCard from '@/components/document/DocumentCard';
 import EmptyState from '@/components/ui/EmptyState';
-import type { Document, DocumentCategory } from '@/features/document/types';
+import type { Document } from '@/features/document/types';
+import { filterDocumentsByCategory } from '@/features/document/documentQueries';
 import { getPlatformIcon } from '@/utils/icons';
 
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
-  const [filteredDocs, setFilteredDocs] = useState<Document[]>([]);
 
   const documents = useDocumentStore((state) => state.documents);
   const isLoading = useDocumentStore((state) => state.isLoading);
   const loadDocuments = useDocumentStore((state) => state.loadDocuments);
-  const listDocuments = useDocumentStore((state) => state.listDocuments);
   const selectedCategory = useUIStore((state) => state.selectedCategory);
   const setSelectedCategory = useUIStore((state) => state.setSelectedCategory);
   const categories = useCategoryStore((state) => state.categories);
@@ -37,16 +36,14 @@ export default function HomeScreen() {
     loadDocuments();
   }, [loadDocuments]);
 
-  // Filter documents by category
-  useEffect(() => {
-    const filterDocs = async () => {
-      const docs = await listDocuments(
-        selectedCategory ? (selectedCategory as DocumentCategory) : undefined
-      );
-      setFilteredDocs(docs);
-    };
-    filterDocs();
-  }, [selectedCategory, documents, listDocuments]);
+  const filteredDocs = useMemo(
+    () =>
+      filterDocumentsByCategory(
+        documents,
+        selectedCategory ? selectedCategory : undefined
+      ),
+    [documents, selectedCategory]
+  );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -80,13 +77,19 @@ export default function HomeScreen() {
     router.push('/search');
   }, [router]);
 
-  // Calculate category counts from store categories
-  const categoryCounts = categories
-    .sort((a, b) => a.order - b.order)
-    .map((cat) => ({
-      ...cat,
-      count: documents.filter((d) => d.category === cat.id && !d.isDeleted).length,
-    }));
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const d of documents) {
+      if (d.isDeleted) continue;
+      counts.set(d.category, (counts.get(d.category) ?? 0) + 1);
+    }
+    return [...categories]
+      .sort((a, b) => a.order - b.order)
+      .map((cat) => ({
+        ...cat,
+        count: counts.get(cat.id) ?? 0,
+      }));
+  }, [categories, documents]);
 
   if (isLoading && !refreshing) {
     return (
