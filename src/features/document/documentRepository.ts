@@ -213,6 +213,19 @@ export async function permanentDeleteDocument(id: string): Promise<void> {
   await db.runAsync('DELETE FROM documents WHERE id = ?', [id]);
 }
 
+/**
+ * Permanently delete multiple documents
+ */
+export async function permanentDeleteDocuments(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const db = await getDatabase();
+  const placeholders = ids.map(() => '?').join(',');
+  await db.runAsync(
+    `DELETE FROM documents WHERE id IN (${placeholders})`,
+    ids
+  );
+}
+
 // ------------------------------------------------------------------
 // Query Operations
 // ------------------------------------------------------------------

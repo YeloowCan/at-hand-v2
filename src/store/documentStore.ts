@@ -7,6 +7,7 @@
  * - Loading/error state management
  *
  * All CRUD operations call repository functions (SQLite + AES-256 encryption).
+ * After CRUD, the local cache is patched in place (no full-list refresh).
  */
 
 import { create } from 'zustand';
@@ -17,6 +18,10 @@ import type {
   UpdateDocumentInput,
 } from '@/features/document/types';
 import * as repo from '@/features/document/documentRepository';
+import {
+  filterDocumentsByCategory,
+  searchDocumentsInMemory,
+} from '@/features/document/documentQueries';
 
 interface DocumentState {
   documents: Document[];
@@ -35,8 +40,9 @@ interface DocumentState {
   softDeleteDocument: (id: string) => Promise<void>;
   restoreDocument: (id: string) => Promise<void>;
   permanentDeleteDocument: (id: string) => Promise<void>;
+  clearDeletedDocuments: () => Promise<void>;
 
-  // Query operations (async, call repository)
+  // Query operations (in-memory over cache)
   listDocuments: (category?: DocumentCategory) => Promise<Document[]>;
   listDeletedDocuments: () => Promise<Document[]>;
   searchDocuments: (query: string) => Promise<Document[]>;
@@ -79,17 +85,16 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   },
 
   createDocument: async (input: CreateDocumentInput): Promise<Document> => {
-    set({ isLoading: true, error: null });
+    set({ error: null });
     try {
       const newDoc = await repo.createDocument(input);
-      // Refresh documents list
-      const docs = await repo.listDocuments();
-      set({ documents: docs, isLoading: false });
+      set((state) => ({
+        documents: filterDocumentsByCategory([newDoc, ...state.documents]),
+      }));
       return newDoc;
     } catch (err) {
       set({
         error: err instanceof Error ? err.message : 'Failed to create document',
-        isLoading: false,
       });
       throw err;
     }
@@ -107,86 +112,115 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   },
 
   updateDocument: async (id: string, updates: UpdateDocumentInput): Promise<void> => {
-    set({ isLoading: true, error: null });
+    set({ error: null });
     try {
       await repo.updateDocument(id, updates);
-      // Refresh documents list
-      const docs = await repo.listDocuments();
-      set({ documents: docs, isLoading: false });
+      set((state) => ({
+        documents: state.documents.map((doc) =>
+          doc.id === id
+            ? {
+                ...doc,
+                ...updates,
+                id,
+                updatedAt: updates.updatedAt ?? Date.now(),
+              }
+            : doc
+        ),
+      }));
     } catch (err) {
       set({
         error: err instanceof Error ? err.message : 'Failed to update document',
-        isLoading: false,
       });
       throw err;
     }
   },
 
   softDeleteDocument: async (id: string): Promise<void> => {
-    set({ isLoading: true, error: null });
+    set({ error: null });
     try {
       await repo.softDeleteDocument(id);
-      // Refresh both lists
-      const [docs, deletedDocs] = await Promise.all([
-        repo.listDocuments(),
-        repo.listDeletedDocuments(),
-      ]);
-      set({ documents: docs, deletedDocuments: deletedDocs, isLoading: false });
+      set((state) => {
+        const target = state.documents.find((d) => d.id === id);
+        if (!target) {
+          return state;
+        }
+        const deletedDoc = {
+          ...target,
+          isDeleted: true,
+          updatedAt: Date.now(),
+        };
+        return {
+          documents: state.documents.filter((d) => d.id !== id),
+          deletedDocuments: [deletedDoc, ...state.deletedDocuments],
+        };
+      });
     } catch (err) {
       set({
         error: err instanceof Error ? err.message : 'Failed to delete document',
-        isLoading: false,
       });
       throw err;
     }
   },
 
   restoreDocument: async (id: string): Promise<void> => {
-    set({ isLoading: true, error: null });
+    set({ error: null });
     try {
       await repo.restoreDocument(id);
-      // Refresh both lists
-      const [docs, deletedDocs] = await Promise.all([
-        repo.listDocuments(),
-        repo.listDeletedDocuments(),
-      ]);
-      set({ documents: docs, deletedDocuments: deletedDocs, isLoading: false });
+      set((state) => {
+        const target = state.deletedDocuments.find((d) => d.id === id);
+        if (!target) {
+          return state;
+        }
+        const restored = {
+          ...target,
+          isDeleted: false,
+          updatedAt: Date.now(),
+        };
+        return {
+          deletedDocuments: state.deletedDocuments.filter((d) => d.id !== id),
+          documents: filterDocumentsByCategory([restored, ...state.documents]),
+        };
+      });
     } catch (err) {
       set({
         error: err instanceof Error ? err.message : 'Failed to restore document',
-        isLoading: false,
       });
       throw err;
     }
   },
 
   permanentDeleteDocument: async (id: string): Promise<void> => {
-    set({ isLoading: true, error: null });
+    set({ error: null });
     try {
       await repo.permanentDeleteDocument(id);
-      // Refresh deleted documents list
-      const deletedDocs = await repo.listDeletedDocuments();
-      set({ deletedDocuments: deletedDocs, isLoading: false });
+      set((state) => ({
+        deletedDocuments: state.deletedDocuments.filter((d) => d.id !== id),
+      }));
     } catch (err) {
       set({
         error: err instanceof Error ? err.message : 'Failed to permanently delete',
-        isLoading: false,
+      });
+      throw err;
+    }
+  },
+
+  clearDeletedDocuments: async (): Promise<void> => {
+    set({ error: null });
+    try {
+      const ids = get().deletedDocuments.map((d) => d.id);
+      await repo.permanentDeleteDocuments(ids);
+      set({ deletedDocuments: [] });
+    } catch (err) {
+      set({
+        error: err instanceof Error ? err.message : 'Failed to clear trash',
       });
       throw err;
     }
   },
 
   listDocuments: async (category?: DocumentCategory): Promise<Document[]> => {
-    try {
-      const docs = await repo.listDocuments(category);
-      set({ documents: docs });
-      return docs;
-    } catch (err) {
-      set({
-        error: err instanceof Error ? err.message : 'Failed to list documents',
-      });
-      return [];
-    }
+    const docs = filterDocumentsByCategory(get().documents, category);
+    return docs;
   },
 
   listDeletedDocuments: async (): Promise<Document[]> => {
@@ -204,7 +238,10 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
 
   searchDocuments: async (query: string): Promise<Document[]> => {
     try {
-      return await repo.searchDocuments(query);
+      if (get().documents.length === 0) {
+        await get().loadDocuments();
+      }
+      return searchDocumentsInMemory(get().documents, query);
     } catch (err) {
       set({
         error: err instanceof Error ? err.message : 'Failed to search documents',
