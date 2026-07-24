@@ -275,7 +275,7 @@ export default function CategoriesScreen() {
           <Text className="text-sm font-semibold text-primary mb-2">所有分类</Text>
 
           <View className="bg-surface-container-lowest rounded">
-            {categories
+            {[...categories]
               .sort((a, b) => a.order - b.order)
               .map((category, index) => (
                 <Pressable

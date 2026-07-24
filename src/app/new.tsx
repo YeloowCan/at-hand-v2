@@ -144,7 +144,7 @@ export default function NewDocumentScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerClassName="py-1"
           >
-            {categories
+            {[...categories]
               .sort((a, b) => a.order - b.order)
               .map((cat) => (
                 <CategoryChip

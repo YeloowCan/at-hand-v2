@@ -18,6 +18,7 @@ export default function TrashScreen() {
   const loadDeletedDocuments = useDocumentStore((state) => state.loadDeletedDocuments);
   const restoreDocument = useDocumentStore((state) => state.restoreDocument);
   const permanentDeleteDocument = useDocumentStore((state) => state.permanentDeleteDocument);
+  const clearDeletedDocuments = useDocumentStore((state) => state.clearDeletedDocuments);
 
   // Load deleted documents on mount
   useEffect(() => {
@@ -90,9 +91,7 @@ export default function TrashScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              for (const doc of deletedDocuments) {
-                await permanentDeleteDocument(doc.id);
-              }
+              await clearDeletedDocuments();
             } catch (err) {
               Alert.alert('错误', '部分文档删除失败');
             }
@@ -100,7 +99,7 @@ export default function TrashScreen() {
         },
       ]
     );
-  }, [deletedDocuments, permanentDeleteDocument]);
+  }, [deletedDocuments.length, clearDeletedDocuments]);
 
   const renderDocument = useCallback(({ item }: { item: Document }) => (
     <DocumentCard

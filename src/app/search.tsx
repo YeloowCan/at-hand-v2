@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { View, Text, TextInput, Pressable, FlatList, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +23,14 @@ export default function SearchScreen() {
   const clearRecentSearches = useUIStore((state) => state.clearRecentSearches);
 
   const searchDocuments = useDocumentStore((state) => state.searchDocuments);
+
+  const commitRecentSearch = useCallback(
+    (text: string) => {
+      const trimmed = text.trim();
+      if (trimmed) addRecentSearch(trimmed);
+    },
+    [addRecentSearch]
+  );
 
   // Perform search when query changes
   useEffect(() => {
@@ -51,14 +59,22 @@ export default function SearchScreen() {
 
   const handleSearch = useCallback((text: string) => {
     setQuery(text);
-    if (text.trim()) {
-      addRecentSearch(text.trim());
-    }
-  }, [addRecentSearch]);
+  }, []);
 
   const handleClearQuery = useCallback(() => {
+    if (query.trim() && searchResults.length > 0) {
+      commitRecentSearch(query);
+    }
     setQuery('');
-  }, []);
+  }, [query, searchResults.length, commitRecentSearch]);
+
+  const handleRecentPress = useCallback(
+    (item: string) => {
+      commitRecentSearch(item);
+      setQuery(item);
+    },
+    [commitRecentSearch]
+  );
 
   const handleDocumentPress = useCallback((doc: Document) => {
     router.push({ pathname: '/document/[id]', params: { id: doc.id } });
@@ -68,7 +84,7 @@ export default function SearchScreen() {
     <DocumentCard document={item} onPress={() => handleDocumentPress(item)} />
   ), [handleDocumentPress]);
 
-  const renderEmpty = () => {
+  const listEmptyComponent = useMemo(() => {
     if (isSearching) {
       return (
         <View className="flex-1 justify-center items-center py-8">
@@ -92,7 +108,7 @@ export default function SearchScreen() {
         description="输入关键词搜索标题或内容"
       />
     );
-  };
+  }, [isSearching, query]);
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -111,6 +127,7 @@ export default function SearchScreen() {
             placeholderTextColor="#8f9094"
             value={query}
             onChangeText={handleSearch}
+            onSubmitEditing={() => commitRecentSearch(query)}
             autoFocus
             returnKeyType="search"
           />
@@ -143,7 +160,7 @@ export default function SearchScreen() {
               <Pressable
                 key={`${item}-${index}`}
                 className="flex-row justify-between items-center py-2.5"
-                onPress={() => setQuery(item)}
+                onPress={() => handleRecentPress(item)}
               >
                 <Text className="text-base text-on-surface">{item}</Text>
                 <Pressable
@@ -170,7 +187,7 @@ export default function SearchScreen() {
           renderItem={renderDocument}
           keyExtractor={(item) => item.id}
           contentContainerClassName="p-4 flex-grow"
-          ListEmptyComponent={renderEmpty}
+          ListEmptyComponent={listEmptyComponent}
         />
       ) : (
         <View className="flex-1 justify-center items-center p-8">

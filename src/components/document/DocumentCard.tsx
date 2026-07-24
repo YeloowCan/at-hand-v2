@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import type { Document } from '@/features/document/types';
@@ -10,28 +11,23 @@ interface DocumentCardProps {
   onLongPress?: () => void;
 }
 
-export default function DocumentCard({
-  document,
-  onPress,
-  onLongPress,
-}: DocumentCardProps) {
+function formatRelativeDate(timestamp: number): string {
+  const date = new Date(timestamp);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  if (diffDays === 0) return '今天';
+  if (diffDays === 1) return '昨天';
+  if (diffDays < 7) return `${diffDays}天前`;
+  return date.toLocaleDateString();
+}
+
+function DocumentCard({ document, onPress, onLongPress }: DocumentCardProps) {
   const getCategoryById = useCategoryStore((state) => state.getCategoryById);
   const category = getCategoryById(document.category);
   const categoryLabel = category?.label || '其他';
   const iconKey = category?.iconKey || 'key';
   const iconName = getPlatformIcon(iconKey);
-
-  const formatDate = (timestamp: number) => {
-    const date = new Date(timestamp);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-    if (diffDays === 0) return '今天';
-    if (diffDays === 1) return '昨天';
-    if (diffDays < 7) return `${diffDays}天前`;
-    return date.toLocaleDateString();
-  };
 
   return (
     <Pressable
@@ -56,7 +52,7 @@ export default function DocumentCard({
               </Text>
             </View>
             <Text className="text-xs text-on-surface-variant/60">
-              {formatDate(document.lastUsedAt || document.updatedAt)}
+              {formatRelativeDate(document.lastUsedAt || document.updatedAt)}
             </Text>
           </View>
 
@@ -90,3 +86,5 @@ export default function DocumentCard({
     </Pressable>
   );
 }
+
+export default memo(DocumentCard);
