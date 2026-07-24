@@ -93,7 +93,7 @@ export default function TrashScreen() {
             try {
               await clearDeletedDocuments();
             } catch (err) {
-              Alert.alert('错误', '部分文档删除失败');
+              Alert.alert('错误', '清空失败，请重试');
             }
           },
         },

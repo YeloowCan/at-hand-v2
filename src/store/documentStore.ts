@@ -26,11 +26,12 @@ import {
 interface DocumentState {
   documents: Document[];
   deletedDocuments: Document[];
+  documentsHydrated: boolean;
   isLoading: boolean;
   error: string | null;
 
   // Data loading
-  loadDocuments: () => Promise<void>;
+  loadDocuments: (force?: boolean) => Promise<void>;
   loadDeletedDocuments: () => Promise<void>;
 
   // CRUD operations (async, call repository)
@@ -54,23 +55,40 @@ interface DocumentState {
   clearError: () => void;
 }
 
+/** Shared in-flight promise so concurrent mount callers decrypt once. */
+let loadDocumentsInFlight: Promise<void> | null = null;
+
 export const useDocumentStore = create<DocumentState>((set, get) => ({
   documents: [],
   deletedDocuments: [],
+  documentsHydrated: false,
   isLoading: false,
   error: null,
 
-  loadDocuments: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const docs = await repo.listDocuments();
-      set({ documents: docs, isLoading: false });
-    } catch (err) {
-      set({
-        error: err instanceof Error ? err.message : 'Failed to load documents',
-        isLoading: false,
-      });
+  loadDocuments: async (force = false) => {
+    if (!force && get().documentsHydrated) {
+      return;
     }
+    if (loadDocumentsInFlight) {
+      return loadDocumentsInFlight;
+    }
+
+    loadDocumentsInFlight = (async () => {
+      set({ isLoading: true, error: null });
+      try {
+        const docs = await repo.listDocuments();
+        set({ documents: docs, documentsHydrated: true, isLoading: false });
+      } catch (err) {
+        set({
+          error: err instanceof Error ? err.message : 'Failed to load documents',
+          isLoading: false,
+        });
+      } finally {
+        loadDocumentsInFlight = null;
+      }
+    })();
+
+    return loadDocumentsInFlight;
   },
 
   loadDeletedDocuments: async () => {
@@ -101,6 +119,12 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   },
 
   getDocument: async (id: string): Promise<Document | null> => {
+    const cached =
+      get().documents.find((d) => d.id === id) ??
+      get().deletedDocuments.find((d) => d.id === id);
+    if (cached) {
+      return cached;
+    }
     try {
       return await repo.getDocument(id);
     } catch (err) {
@@ -139,21 +163,21 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     set({ error: null });
     try {
       await repo.softDeleteDocument(id);
-      set((state) => {
-        const target = state.documents.find((d) => d.id === id);
-        if (!target) {
-          return state;
-        }
-        const deletedDoc = {
-          ...target,
-          isDeleted: true,
-          updatedAt: Date.now(),
-        };
-        return {
-          documents: state.documents.filter((d) => d.id !== id),
-          deletedDocuments: [deletedDoc, ...state.deletedDocuments],
-        };
-      });
+      const target = get().documents.find((d) => d.id === id);
+      if (!target) {
+        await get().loadDocuments(true);
+        await get().loadDeletedDocuments();
+        return;
+      }
+      const deletedDoc = {
+        ...target,
+        isDeleted: true,
+        updatedAt: Date.now(),
+      };
+      set((state) => ({
+        documents: state.documents.filter((d) => d.id !== id),
+        deletedDocuments: [deletedDoc, ...state.deletedDocuments],
+      }));
     } catch (err) {
       set({
         error: err instanceof Error ? err.message : 'Failed to delete document',
@@ -166,21 +190,21 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     set({ error: null });
     try {
       await repo.restoreDocument(id);
-      set((state) => {
-        const target = state.deletedDocuments.find((d) => d.id === id);
-        if (!target) {
-          return state;
-        }
-        const restored = {
-          ...target,
-          isDeleted: false,
-          updatedAt: Date.now(),
-        };
-        return {
-          deletedDocuments: state.deletedDocuments.filter((d) => d.id !== id),
-          documents: filterDocumentsByCategory([restored, ...state.documents]),
-        };
-      });
+      const target = get().deletedDocuments.find((d) => d.id === id);
+      if (!target) {
+        await get().loadDocuments(true);
+        await get().loadDeletedDocuments();
+        return;
+      }
+      const restored = {
+        ...target,
+        isDeleted: false,
+        updatedAt: Date.now(),
+      };
+      set((state) => ({
+        deletedDocuments: state.deletedDocuments.filter((d) => d.id !== id),
+        documents: filterDocumentsByCategory([restored, ...state.documents]),
+      }));
     } catch (err) {
       set({
         error: err instanceof Error ? err.message : 'Failed to restore document',

@@ -47,7 +47,7 @@ export default function HomeScreen() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await loadDocuments();
+    await loadDocuments(true);
     setRefreshing(false);
   }, [loadDocuments]);
 
