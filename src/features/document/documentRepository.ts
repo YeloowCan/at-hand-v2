@@ -21,6 +21,7 @@ import type {
   UpdateDocumentInput,
 } from './types';
 import { getOrCreateMasterKey, encrypt, decrypt } from '@/utils/encryption';
+import { searchDocumentsInMemory } from './documentQueries';
 
 // ------------------------------------------------------------------
 // Module state
@@ -261,18 +262,8 @@ export async function listDeletedDocuments(): Promise<Document[]> {
  * Searches are performed in-memory because title/content are encrypted in DB.
  */
 export async function searchDocuments(query: string): Promise<Document[]> {
-  const lowerQuery = query.toLowerCase().trim();
-  if (!lowerQuery) {
-    return listDocuments();
-  }
-
   const allDocs = await listDocuments();
-  return allDocs.filter(
-    (doc) =>
-      doc.title.toLowerCase().includes(lowerQuery) ||
-      doc.content.toLowerCase().includes(lowerQuery) ||
-      doc.tags.some((tag) => tag.toLowerCase().includes(lowerQuery))
-  );
+  return searchDocumentsInMemory(allDocs, query);
 }
 
 // ------------------------------------------------------------------
