@@ -4,6 +4,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
 import { getPlatformIcon } from '@/utils/icons';
 
+const FAB_STYLE = {
+  backgroundColor: '#00e475',
+  transform: [{ translateX: -28 }],
+  shadowColor: '#00e475',
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.3,
+  shadowRadius: 8,
+  elevation: 6,
+} as const;
+
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
 
@@ -21,7 +31,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: '#00e475',
         tabBarInactiveTintColor: '#c6c6ca',
       }}
-      tabBar={(props) => <CustomTabBar {...props} />}
+      tabBar={CustomTabBar}
     >
       <Tabs.Screen
         name="index"
@@ -147,15 +157,7 @@ function CustomTabBar(props: any) {
       <Pressable
         onPress={handleNewDocument}
         className="absolute -top-6 left-1/2 w-14 h-14 rounded items-center justify-center z-10"
-        style={{
-          backgroundColor: '#00e475',
-          transform: [{ translateX: -28 }],
-          shadowColor: '#00e475',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.3,
-          shadowRadius: 8,
-          elevation: 6,
-        }}
+        style={FAB_STYLE}
       >
         <SymbolView
           name={getPlatformIcon('plus')}

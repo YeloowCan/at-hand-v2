@@ -42,15 +42,15 @@ interface AuthState {
 
 // Hash PIN with salt for secure storage
 async function hashPin(pin: string, salt: string): Promise<string> {
-  // Simple hash for PIN verification (not crypto-grade, but sufficient for local PIN)
-  // In production, would use proper PBKDF2
   const combined = pin + salt;
   let hash = '';
-  for (let i = 0; i < 10000; i++) {
-    // Simple iteration to slow down brute force
-    const input = combined + hash + i;
-    // Use a simple hash simulation (in real app would use expo-crypto)
-    hash = simpleHash(input);
+  const ITERATIONS = 10000;
+  const CHUNK = 500;
+  for (let i = 0; i < ITERATIONS; i++) {
+    hash = simpleHash(combined + hash + i);
+    if (i > 0 && i % CHUNK === 0) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
   }
   return hash;
 }

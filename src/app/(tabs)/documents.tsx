@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -14,38 +14,40 @@ import { useCategoryStore } from '@/store/categoryStore';
 import DocumentCard from '@/components/document/DocumentCard';
 import EmptyState from '@/components/ui/EmptyState';
 import type { Document } from '@/features/document/types';
+import { filterDocumentsByCategory } from '@/features/document/documentQueries';
 import { getPlatformIcon } from '@/utils/icons';
 
 export default function DocumentsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [documents, setDocuments] = useState<Document[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
 
+  const documents = useDocumentStore((state) => state.documents);
+  const isLoading = useDocumentStore((state) => state.isLoading);
   const loadDocuments = useDocumentStore((state) => state.loadDocuments);
-  const listDocuments = useDocumentStore((state) => state.listDocuments);
-  const allDocuments = useDocumentStore((state) => state.documents);
   const categories = useCategoryStore((state) => state.categories);
 
   useEffect(() => {
-    const load = async () => {
-      setIsLoading(true);
-      await loadDocuments();
-      const docs = await listDocuments();
-      setDocuments(docs);
-      setIsLoading(false);
-    };
-    load();
-  }, [loadDocuments, listDocuments]);
+    loadDocuments();
+  }, [loadDocuments]);
 
-  // Refresh when documents change
-  useEffect(() => {
-    const refresh = async () => {
-      const docs = await listDocuments();
-      setDocuments(docs);
-    };
-    refresh();
-  }, [allDocuments, listDocuments]);
+  const activeDocuments = useMemo(
+    () => filterDocumentsByCategory(documents),
+    [documents]
+  );
+
+  const categoryChips = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const d of documents) {
+      if (d.isDeleted) continue;
+      counts.set(d.category, (counts.get(d.category) ?? 0) + 1);
+    }
+    return [...categories]
+      .sort((a, b) => a.order - b.order)
+      .map((cat) => ({
+        ...cat,
+        count: counts.get(cat.id) ?? 0,
+      }));
+  }, [categories, documents]);
 
   const handleDocumentPress = useCallback(
     (doc: Document) => {
@@ -60,7 +62,10 @@ export default function DocumentsScreen() {
 
   const renderDocument = useCallback(
     ({ item }: { item: Document }) => (
-      <DocumentCard document={item} onPress={() => handleDocumentPress(item)} />
+      <DocumentCard
+        document={item}
+        onPress={() => handleDocumentPress(item)}
+      />
     ),
     [handleDocumentPress]
   );
@@ -87,7 +92,7 @@ export default function DocumentsScreen() {
           />
           <Text className="text-lg font-semibold text-on-surface">全部文档</Text>
           <Text className="text-sm text-on-surface-variant ml-1">
-            ({documents.length})
+            ({activeDocuments.length})
           </Text>
         </View>
         <View className="flex-row items-center gap-2">
@@ -109,34 +114,29 @@ export default function DocumentsScreen() {
       <View className="px-4 py-3 bg-surface-container-lowest">
         <FlatList
           horizontal
-          data={categories.sort((a, b) => a.order - b.order)}
+          data={categoryChips}
           keyExtractor={(item) => item.id}
           showsHorizontalScrollIndicator={false}
-          renderItem={({ item }) => {
-            const count = allDocuments.filter(
-              (d) => d.category === item.id && !d.isDeleted
-            ).length;
-            return (
-              <View
-                className="flex-row items-center bg-surface-container-high rounded px-3 py-1.5 mr-2"
-              >
-                <SymbolView
-                  name={getPlatformIcon(item.iconKey)}
-                  type="hierarchical"
-                  tintColor="#00e475"
-                  size={14}
-                />
-                <Text className="text-xs text-on-surface ml-1.5">{item.label}</Text>
-                <Text className="text-xs text-on-surface-variant ml-1">({count})</Text>
-              </View>
-            );
-          }}
+          renderItem={({ item }) => (
+            <View
+              className="flex-row items-center bg-surface-container-high rounded px-3 py-1.5 mr-2"
+            >
+              <SymbolView
+                name={getPlatformIcon(item.iconKey)}
+                type="hierarchical"
+                tintColor="#00e475"
+                size={14}
+              />
+              <Text className="text-xs text-on-surface ml-1.5">{item.label}</Text>
+              <Text className="text-xs text-on-surface-variant ml-1">({item.count})</Text>
+            </View>
+          )}
         />
       </View>
 
       {/* Document List */}
       <FlatList
-        data={documents}
+        data={activeDocuments}
         renderItem={renderDocument}
         keyExtractor={(item) => item.id}
         contentContainerClassName="p-4 gap-2"
